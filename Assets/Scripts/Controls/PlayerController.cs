@@ -1,11 +1,15 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PlayerController : MonoBehaviour
+public class PlayerController : EntityController
 {
     private InputActionMap action_map_main;
     private InputAction move_action;
     [SerializeField] private float move_speed;
+
+    private Combatant myTurn;
+
+    
 
     void Awake()
     {
@@ -18,17 +22,56 @@ public class PlayerController : MonoBehaviour
         action_map_main.Enable();
     }
 
+    void Start()
+    {
+        CombatManager.Instance.OnTurnStarted += HandleTurnStarted;
+        CombatManager.Instance.OnTurnEnded += HandleTurnEnded;
+    }
+
+    void OnDestroy()
+    {
+        if (CombatManager.Instance == null) return;
+        CombatManager.Instance.OnTurnStarted -= HandleTurnStarted;
+        CombatManager.Instance.OnTurnEnded -= HandleTurnEnded;
+    }
+
     void Update()
     {
-        HandleMovement();
+        if (CanMove())
+            HandleMovement();
+    }
+
+    private bool CanMove()
+    {
+        if (!CombatManager.combatActive) return true;
+        return myTurn != null && myTurn.hasMovement;
     }
 
     private void HandleMovement()
     {
-        Vector2 move2d = move_action.ReadValue<Vector2>();
-        Vector3 move3d = new Vector3(move2d.x, 0f, move2d.y);
-        
+        Vector2 input = move_action.ReadValue<Vector2>();
+        if (input == Vector2.zero) return;
 
-        transform.Translate(move3d * move_speed * Time.deltaTime);
+        float distance = input.magnitude * move_speed * Time.deltaTime;
+
+        if (CombatManager.combatActive)
+        {
+            Combatant c = CombatManager.currentCombatant;
+            distance = Mathf.Min(distance, c.remainingMovement); // не дальше остатка
+            c.UseMovement(distance);
+        }
+
+        Vector3 dir = new Vector3(input.x, 0f, input.y).normalized;
+        transform.Translate(dir * distance);
+    }
+
+    private void HandleTurnStarted(Combatant c)
+    {
+        if (c.isPlayer) myTurn = c;
+    }
+
+    private void HandleTurnEnded(Combatant c)
+    {
+        if (c.isPlayer) myTurn = null;
     }
 }

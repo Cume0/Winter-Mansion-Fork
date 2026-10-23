@@ -17,6 +17,8 @@ public class MusicController : MonoBehaviour
     [SerializeField] private float fadeDuration = 0.5f;
     // ЗАТЕМНЕНИЕ СТРЕЛОК
 
+    [SerializeField] private SpellDB spellDB;
+
     private InputActionMap action_map_main;
     private InputActionMap action_map_music;
 
@@ -30,6 +32,8 @@ public class MusicController : MonoBehaviour
     private SpellInputBuffer spellInputBuffer;
 
     private Coroutine activeFadeCoroutine;
+
+    private Combatant myTurn;
 
     void Awake ()
     {
@@ -53,10 +57,26 @@ public class MusicController : MonoBehaviour
         action_map_music.Disable();
     }
 
+    void Start()
+    {
+        CombatManager.Instance.OnTurnStarted += HandleTurnStarted;
+        CombatManager.Instance.OnTurnEnded += HandleTurnEnded;
+    }
+
+    void OnDestroy()
+    {
+        if (CombatManager.Instance == null) return;
+        CombatManager.Instance.OnTurnStarted -= HandleTurnStarted;
+        CombatManager.Instance.OnTurnEnded -= HandleTurnEnded;
+    }
+
     void Update()
     {
-        EnableMusicControls();
-        HandleMusicKeys();
+        if(CanCast())
+        {
+            EnableMusicControls();
+            HandleMusicKeys();
+        }
 
         if (action_map_music.enabled)
         {
@@ -68,6 +88,7 @@ public class MusicController : MonoBehaviour
     {
         if (start_play_action.WasPressedThisFrame())
         {
+            ForceFinishFade();
             
             arrowsUI.SetActive(true);
             action_map_main.Disable();
@@ -101,10 +122,19 @@ public class MusicController : MonoBehaviour
     private void HandleSpellReady(List<Direction> sequence)
     {
         ForceFinishFade();
-        // здесь можно попробовать скастовать заклинание,
-        // а после этого — обнулить контролы
+
         List<Direction> spellSequence = new List<Direction>(sequence);
-        Debug.Log("Spell sequence ready: " + string.Join(", ", spellSequence));
+
+        SpellData result = SpellChecker.Resolve(spellSequence, spellDB);
+
+        if (myTurn != null) myTurn.UseAction();
+
+        if (result != null)
+        {
+            Debug.Log("Cast spell: " + result.spellName);
+            
+            // тут позже: SpellCaster.Cast(result);
+        }
 
         action_map_music.Disable();
         action_map_main.Enable();
@@ -168,5 +198,24 @@ public class MusicController : MonoBehaviour
         {
             Destroy(child.gameObject);
         }
+    }
+
+    // ДЛЯ БОЯ и НЕ БОЯ
+    private void HandleTurnStarted(Combatant c)
+    {
+        if (c.isPlayer) myTurn = c;
+    }
+
+    private void HandleTurnEnded(Combatant c)
+    {
+        if (!c.isPlayer) return;
+        myTurn = null;
+        if (action_map_music.enabled) HandleSequenceCancelled();
+    }
+
+    private bool CanCast()
+    {
+        if (!CombatManager.combatActive) return true;
+        return myTurn != null && myTurn.hasAction;
     }
 }

@@ -1,0 +1,134 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class CombatUI : MonoBehaviour
+{
+    [SerializeField] private GameObject combatUI;
+    [SerializeField] private RectTransform cardsContainer;
+    [SerializeField] private GameObject cardSlotPrefab;
+    [SerializeField] private float dropStagger = 0.12f; // пауза между карточками
+    [SerializeField] private RawImage actionIndicator;
+    [SerializeField] private Slider movementSlider;
+    [SerializeField] private Button endTurnButton;
+
+    private Combatant playerCombatant;
+    private readonly List<CombatCardView> cards = new List<CombatCardView>();
+
+    private void Start()
+    {
+        CombatManager.Instance.OnTurnStarted += HandleTurnStarted;
+        CombatManager.Instance.OnTurnEnded += HandleTurnEnded;
+        CombatManager.Instance.OnCombatStarted += HandleCombatStarted;
+        CombatManager.Instance.OnCombatEnded += HandleCombatEnded;
+        CombatManager.Instance.OnCombatantPending += HandleCombatantPending;
+        CombatManager.Instance.OnPendingMerged += HandlePendingMerged;
+
+        endTurnButton.onClick.AddListener(() => CombatManager.Instance.EndTurn());
+    }
+
+    private void OnDestroy()
+    {
+        if (CombatManager.Instance == null) return;
+        CombatManager.Instance.OnTurnStarted -= HandleTurnStarted;
+        CombatManager.Instance.OnTurnEnded -= HandleTurnEnded;
+        CombatManager.Instance.OnCombatStarted -= HandleCombatStarted;
+        CombatManager.Instance.OnCombatEnded -= HandleCombatEnded;
+        CombatManager.Instance.OnCombatantPending -= HandleCombatantPending;
+        CombatManager.Instance.OnPendingMerged -= HandlePendingMerged;
+    }
+
+    private void HandleCombatStarted(IReadOnlyList<Combatant> order)
+    {
+        combatUI.SetActive(true);
+        ClearCards();
+
+        for (int i = 0; i < order.Count; i++)
+        {
+            GameObject slot = Instantiate(cardSlotPrefab, cardsContainer);
+            CombatCardView card = slot.GetComponentInChildren<CombatCardView>();
+            card.Setup(order[i]);
+            card.PlayDrop(i * dropStagger);
+            cards.Add(card);
+        }
+    }
+
+    private void HandleCombatEnded()
+    {
+        ClearCards();
+        combatUI.SetActive(false);
+    }
+
+    private void HandleTurnStarted(Combatant c)
+    {
+        foreach (CombatCardView card in cards)
+            card.SetTurnActive(card.Combatant == c);
+
+        if (!c.isPlayer) return;
+
+        playerCombatant = c;
+        c.useActionEvent += UpdateUI;
+        c.useMovementEvent += UpdateUI;
+
+        actionIndicator.gameObject.SetActive(true);
+        movementSlider.gameObject.SetActive(true);
+        endTurnButton.gameObject.SetActive(true);
+
+        UpdateUI();
+    }
+
+    private void HandleTurnEnded(Combatant c)
+    {
+        if (!c.isPlayer) return;
+
+        c.useActionEvent -= UpdateUI;
+        c.useMovementEvent -= UpdateUI;
+        playerCombatant = null;
+
+        actionIndicator.gameObject.SetActive(false);
+        movementSlider.gameObject.SetActive(false);
+        endTurnButton.gameObject.SetActive(false);
+    }
+    
+    private void HandleCombatantPending(Combatant c)
+    {
+        GameObject slot = Instantiate(cardSlotPrefab, cardsContainer);
+        CombatCardView card = slot.GetComponentInChildren<CombatCardView>();
+        card.Setup(c);
+        card.SetPending(true);   // серая
+        card.PlayDrop(0f);       // падает сразу
+        cards.Add(card);
+    }
+
+    private void HandlePendingMerged(IReadOnlyList<Combatant> order)
+    {
+        foreach (CombatCardView card in cards)
+            card.SetPending(false);   // серые становятся цветными
+
+        // расставляем слоты в порядке инициативы
+        for (int i = 0; i < order.Count; i++)
+        {
+            CombatCardView card = cards.Find(x => x.Combatant == order[i]);
+            if (card != null)
+                card.transform.parent.SetSiblingIndex(i);
+        }
+    }
+
+    private void UpdateUI()
+    {
+        if (playerCombatant == null) return;
+
+        Color col = actionIndicator.color;
+        col.a = playerCombatant.hasAction ? 1f : 0.5f;
+        actionIndicator.color = col;
+
+        movementSlider.value = playerCombatant.remainingMovement / Combatant.MovementPerTurn;
+    }
+
+    private void ClearCards()
+    {
+        foreach (CombatCardView card in cards)
+            if (card != null) Destroy(card.transform.parent.gameObject);
+        cards.Clear();
+    }
+}
