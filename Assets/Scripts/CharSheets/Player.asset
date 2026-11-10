@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharSheet
   characterName: Sarah
   maxHP: 12
-  currentHP: 12
+  currentHP: 1
   strength: 0
   dexterity: 2
   constitution: 0

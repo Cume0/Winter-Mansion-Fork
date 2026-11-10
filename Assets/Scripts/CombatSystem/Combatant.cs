@@ -18,7 +18,7 @@ public class Combatant : MonoBehaviour
     {
         stats = charSheet;
         isPlayer = playerControlled;
-        isAlive = true;
+        isAlive = stats.currentHP > 0;
         ResetTurn();
     }
 

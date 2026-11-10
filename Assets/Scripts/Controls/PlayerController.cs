@@ -11,15 +11,14 @@ public class PlayerController : EntityController
 
     
 
-    void Awake()
+    protected override void Awake()
     {
+        base.Awake();
         var asset = Resources.Load<InputActionAsset>("InputSystem_Actions");
 
         action_map_main = asset.FindActionMap("Main");
 
         move_action = action_map_main.FindAction("Move");
-
-        action_map_main.Enable();
     }
 
     void Start()
