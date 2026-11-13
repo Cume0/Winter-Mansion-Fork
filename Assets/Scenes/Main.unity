@@ -389,6 +389,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Container
   prompt: Open Chest
+--- !u!1 &83261122 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6331972270958608311, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
+  m_PrefabInstance: {fileID: 4969502572452934068}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &187450391
 GameObject:
   m_ObjectHideFlags: 0
@@ -3323,6 +3328,30 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7389450900392569732, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7389450900392569732, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7389450900392569732, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7389450900392569732, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7389450900392569732, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7389450900392569732, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8699938140142289494, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
       propertyPath: hoverController
       value: 
@@ -3330,19 +3359,49 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6331972270958608311, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4969502572452934078}
   m_SourcePrefab: {fileID: 100100000, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
 --- !u!114 &4969502572452934071 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 295772169827412733, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
   m_PrefabInstance: {fileID: 4969502572452934068}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 83261122}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 268459368565cd8458179b0620736f32, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpellTargeting
+--- !u!54 &4969502572452934078
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 83261122}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 116
+  m_CollisionDetection: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
