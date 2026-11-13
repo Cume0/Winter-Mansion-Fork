@@ -16,8 +16,8 @@ MonoBehaviour:
   effectPrefab: {fileID: 0}
   effectType: 1
   scopeType: 3
-  min_value: 0
-  max_value: 0
-  range: 3
+  min_value: 2
+  max_value: 4
+  range: 4
   duration: 0
   energyCost: 0

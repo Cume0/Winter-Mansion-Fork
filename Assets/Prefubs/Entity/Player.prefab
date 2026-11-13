@@ -46,6 +46,7 @@ GameObject:
   - component: {fileID: 1984156629851297017}
   - component: {fileID: 1994167328576129969}
   - component: {fileID: 8699938140142289494}
+  - component: {fileID: 295772169827412733}
   m_Layer: 0
   m_Name: Player
   m_TagString: Interactable
@@ -175,15 +176,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5f0537f04d6a5a44ad8413d313129db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MusicController
-  arrowsUI: {fileID: 0}
-  arrowUP: {fileID: 5592804459448695779, guid: 6243d6f652d8c8c408ddeb5b68eda79a, type: 3}
-  arrowDOWN: {fileID: 1007856341527198491, guid: 4ab081f0b705e0e439b5e329c4297598, type: 3}
-  arrowLEFT: {fileID: 5994741144692821487, guid: fe0ca3bafd4576a41bc7fdc964539e6d, type: 3}
-  arrowRIGHT: {fileID: 766727605031721416, guid: 6f998583819ffec459c8c9ed6196073d, type: 3}
-  arrowsCanvasGroup: {fileID: 0}
-  holdDuration: 1
-  fadeDuration: 0.5
   spellDB: {fileID: 11400000, guid: 5bd82028483282343bfc40b22f05a131, type: 2}
+  spellTargeting: {fileID: 295772169827412733}
+  arrowsUI: {fileID: 0}
 --- !u!114 &8699938140142289494
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -202,4 +197,17 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   numFoundColliders: 0
+  hoverController: {fileID: 0}
+--- !u!114 &295772169827412733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6331972270958608311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 268459368565cd8458179b0620736f32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpellTargeting
   hoverController: {fileID: 0}

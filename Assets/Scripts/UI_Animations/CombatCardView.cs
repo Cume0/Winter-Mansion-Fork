@@ -23,13 +23,18 @@ public class CombatCardView : MonoBehaviour
     public Combatant Combatant { get; private set; }
 
     private RectTransform rect;
+    private RectTransform rectSlider;
     private Coroutine anim;
     private bool isDropping;
     private bool isTurnActive;
 
+    [SerializeField] private Slider hpSlider;
+    private EntityController entity;
+
     private void Awake()
     {
         rect = (RectTransform)transform;
+        rectSlider = hpSlider.GetComponent<RectTransform>();
     }
 
     public void Setup(Combatant c)
@@ -37,6 +42,16 @@ public class CombatCardView : MonoBehaviour
         Combatant = c;
         baseColor = c.isPlayer ? playerColor : enemyColor;
         background.color = baseColor;
+        hpSlider.fillRect.GetComponent<Image>().color = c.isPlayer ? playerColor : enemyColor;
+
+        entity = c.GetComponent<EntityController>();
+        entity.OnHealthChanged += UpdateHealth;
+        UpdateHealth(entity.characterSheet.currentHP, entity.characterSheet.maxHP);   // начальное значение
+    }
+
+    private void UpdateHealth(int current, int max)
+    {
+        hpSlider.value = current / (float)max;
     }
 
     public void PlayDrop(float delay)
@@ -111,5 +126,10 @@ public class CombatCardView : MonoBehaviour
         const float c1 = 1.70158f;
         const float c3 = c1 + 1f;
         return 1f + c3 * Mathf.Pow(x - 1f, 3f) + c1 * Mathf.Pow(x - 1f, 2f);
+    }
+
+    private void OnDestroy()
+    {
+        if (entity != null) entity.OnHealthChanged -= UpdateHealth;
     }
 }

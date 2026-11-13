@@ -1,51 +1,61 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using System.Collections.Generic;
 
 public class HoverController : MonoBehaviour
 {
     [SerializeField] private Material outlineMaterial;
-    private GameObject currentObject;
-    private Dictionary<GameObject, Material[]> cache = new Dictionary<GameObject, Material[]>();
 
-    // void Update()
-    // {
-    //     Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
-        
-    //     if (Physics.Raycast(ray, out RaycastHit hit) && hit.collider.CompareTag("Interactable"))
-    //     {
-    //         if (currentObject != hit.collider.gameObject)
-    //         {
-    //             AddOutline(hit.collider.gameObject);
-    //         }
-    //     }
-    //     else
-    //     {
-    //         RemoveOutline();
-    //     }
-    // }
+    // кто что хочет обвести
+    private readonly Dictionary<object, HashSet<Renderer>> wantedByOwner = new Dictionary<object, HashSet<Renderer>>();
+    // что обведено сейчас: рендерер -> его оригинальные материалы
+    private readonly Dictionary<Renderer, Material[]> outlined = new Dictionary<Renderer, Material[]>();
 
-    public void AddOutline(GameObject obj)
+    public void SetOutlines(object owner, IEnumerable<GameObject> targets)
     {
-        RemoveOutline();
-        currentObject = obj;
-                
-        if (!cache.ContainsKey(currentObject))
-            cache[currentObject] = currentObject.GetComponent<Renderer>().sharedMaterials;
-                
-        var mats = cache[currentObject];
-        var newMats = new Material[mats.Length + 1];
-        mats.CopyTo(newMats, 0);
-        newMats[mats.Length] = outlineMaterial;
-        currentObject.GetComponent<Renderer>().materials = newMats;
+        HashSet<Renderer> set = new HashSet<Renderer>();
+        foreach (GameObject t in targets)
+        {
+            if (t == null) continue;
+            Renderer r = t.GetComponentInChildren<Renderer>();
+            if (r != null) set.Add(r);
+        }
+        wantedByOwner[owner] = set;
+        Refresh();
     }
 
-    public void RemoveOutline()
+    public void ClearOutlines(object owner)
     {
-        if (currentObject != null)
+        if (wantedByOwner.Remove(owner)) Refresh();
+    }
+
+    private void Refresh()
+    {
+        // всё, что нужно хотя бы одному владельцу
+        HashSet<Renderer> wanted = new HashSet<Renderer>();
+        foreach (var set in wantedByOwner.Values) wanted.UnionWith(set);
+
+        // снять лишние
+        List<Renderer> toRemove = new List<Renderer>();
+        foreach (Renderer r in outlined.Keys)
+            if (!wanted.Contains(r)) toRemove.Add(r);
+        foreach (Renderer r in toRemove)
         {
-            currentObject.GetComponent<Renderer>().sharedMaterials = cache[currentObject];
-            currentObject = null;
+            if (r != null) r.sharedMaterials = outlined[r];
+            outlined.Remove(r);
+        }
+
+        // добавить недостающие
+        foreach (Renderer r in wanted)
+        {
+            if (r == null || outlined.ContainsKey(r)) continue;
+
+            Material[] orig = r.sharedMaterials;
+            Material[] withOutline = new Material[orig.Length + 1];
+            orig.CopyTo(withOutline, 0);
+            withOutline[orig.Length] = outlineMaterial;
+            r.sharedMaterials = withOutline;
+
+            outlined[r] = orig;
         }
     }
 }

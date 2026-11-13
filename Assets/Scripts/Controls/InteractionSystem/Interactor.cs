@@ -18,7 +18,7 @@ public class Interactor : MonoBehaviour
 
         if (numFoundColliders > 0)
         {
-            hoverController.AddOutline(colliders[0].gameObject);
+            hoverController.SetOutlines(this, new[] { colliders[0].gameObject });
             var interactable = colliders[0].GetComponent<IInteractable>();
             if (interactable != null && Keyboard.current.eKey.wasPressedThisFrame)
             {
@@ -27,7 +27,7 @@ public class Interactor : MonoBehaviour
         }
         else
         {
-            hoverController.RemoveOutline();
+            hoverController.ClearOutlines(this);
         }
     }
 

@@ -73,4 +73,22 @@ public class PlayerController : EntityController
     {
         if (c.isPlayer) myTurn = null;
     }
+
+    public override void TakeDamage(int amount)
+    {
+        characterSheet.GetDamage(amount);
+        base.NotifyHealthChanged();
+
+        if (characterSheet.currentHP == 0)
+        {
+            Debug.Log("Player has died!");
+        }   
+
+        Combatant c = GetComponent<Combatant>();
+        if (c != null)
+        {
+            c.CheckDeath();
+            return;
+        }
+    }
 }

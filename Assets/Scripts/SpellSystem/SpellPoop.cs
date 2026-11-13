@@ -1,7 +1,10 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public static class SpellPoop
 {
+    public const float ConeAngle = 120f;
+
     static public void Cast(SpellData spell, EntityController caster, TargetInfo target)
     {
         switch (spell.effectType)
@@ -31,11 +34,18 @@ public static class SpellPoop
     }
     static private void Damage(SpellData spell, EntityController caster, TargetInfo target)
     {
-        target.enemy.characterSheet.GetDamage(RandomizeDamage(spell));
+        if (spell.scopeType == ScopeType.Cone)
+        {
+            int dmg = RandomizeDamage(spell); // один бросок на всех, как в DnD
+            foreach (var e in FindEnemiesInCone(caster.transform.position, target.direction, spell.range, ConeAngle))
+                e.TakeDamage(dmg);
+        }
+        else if (target.enemy != null)
+            target.enemy.TakeDamage(RandomizeDamage(spell));
     }
     static private void Heal(SpellData spell, EntityController caster, TargetInfo target)
     {
-        caster.characterSheet.Heal(RandomizeDamage(spell));
+        caster.Heal(RandomizeDamage(spell));
     }
     // static private void Stun(SpellData spell, EntityController caster, TargetInfo target)
     // {
@@ -45,6 +55,29 @@ public static class SpellPoop
     // {
         
     // }
+
+    public static List<EntityController> FindEnemiesInCone(Vector3 origin, Vector3 direction, float range, float coneAngle)
+    {
+        List<EntityController> result = new List<EntityController>();
+
+        direction.y = 0f;
+        Collider[] hits = Physics.OverlapSphere(origin, range, LayerMask.GetMask("Entity"));
+
+        foreach (var hit in hits)
+        {
+            if (!hit.CompareTag("Enemy")) continue;
+
+            EntityController enemy = hit.GetComponentInParent<EntityController>();
+            if (enemy == null || result.Contains(enemy)) continue;
+
+            Vector3 toEnemy = enemy.transform.position - origin;
+            toEnemy.y = 0f;
+
+            if (Vector3.Angle(direction, toEnemy) <= coneAngle / 2f)
+                result.Add(enemy);
+        }
+        return result;
+    }
 
     static private int RandomizeDamage(SpellData spell)
     {

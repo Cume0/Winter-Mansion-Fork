@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
+using System.Collections; 
 
 public class SpellCastController : MonoBehaviour
 {
@@ -23,6 +24,9 @@ public class SpellCastController : MonoBehaviour
 
     private Combatant myTurn;
     private SpellData pendingSpell;
+
+    [SerializeField] private float waitTime = 0.6f;
+    private Coroutine recoverRoutine;
 
     [SerializeField] private ArrowsUI arrowsUI;
 
@@ -137,7 +141,7 @@ public class SpellCastController : MonoBehaviour
                 SpellPoop.Cast(result, GetComponent<EntityController>(), new TargetInfo());
                 if (myTurn != null) myTurn.UseAction();
 
-                InputModeController.Instance.SetMode(InputMode.Explore);
+                WaitingTimeBeforeExplore();
             }
 
             else if(result.scopeType == ScopeType.SingleTarget)
@@ -150,13 +154,16 @@ public class SpellCastController : MonoBehaviour
                 pendingSpell = result;
                 spellTargeting.StartTargeting(result, GetComponent<EntityController>());
             }
+            else if(result.scopeType == ScopeType.Cone)
+            {
+                pendingSpell = result;
+                spellTargeting.StartTargeting(result, GetComponent<EntityController>());
+            }
         }
         else
         {
-            InputModeController.Instance.SetMode(InputMode.Explore);
+            WaitingTimeBeforeExplore();
         }
-
-        
 
         spellInputBuffer.Reset();
 
@@ -168,7 +175,7 @@ public class SpellCastController : MonoBehaviour
 
         Debug.Log("Spell sequence cancelled due to timeout.");
 
-        InputModeController.Instance.SetMode(InputMode.Explore);
+        WaitingTimeBeforeExplore();
 
         spellInputBuffer.Reset();
         
@@ -192,5 +199,22 @@ public class SpellCastController : MonoBehaviour
     {
         if (!CombatManager.combatActive) return true;
         return myTurn != null && myTurn.hasAction;
+    }
+
+    private void WaitingTimeBeforeExplore()
+    {
+        if (recoverRoutine != null) StopCoroutine(recoverRoutine);
+        recoverRoutine = StartCoroutine(RecoverRoutine());
+    }
+
+    private IEnumerator RecoverRoutine()
+    {
+        InputModeController.Instance.SetMode(InputMode.Locked);   // пока ждём, ввод выключен
+        yield return new WaitForSeconds(waitTime);
+
+        if (!CombatManager.combatActive || myTurn != null)        // только если ход ещё мой
+            InputModeController.Instance.SetMode(InputMode.Explore);
+
+        recoverRoutine = null;
     }
 }
