@@ -46,7 +46,7 @@ public class CombatCardView : MonoBehaviour
 
         entity = c.GetComponent<EntityController>();
         entity.OnHealthChanged += UpdateHealth;
-        UpdateHealth(entity.characterSheet.currentHP, entity.characterSheet.maxHP);   // начальное значение
+        UpdateHealth(entity.GetHealth(), entity.GetMaxHealth());   // начальное значение
     }
 
     private void UpdateHealth(int current, int max)

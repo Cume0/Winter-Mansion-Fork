@@ -2,7 +2,9 @@ using UnityEngine;
 
 public class Combatant : MonoBehaviour
 {
-    public CharSheet stats;
+    private IHealth _health;
+    private IStats _stats;
+
     public int initiative;
     public bool hasAction;
     public bool hasMovement;
@@ -15,11 +17,11 @@ public class Combatant : MonoBehaviour
     public event System.Action useMovementEvent;
     public event System.Action<Combatant> onDiedEvent;
 
-    public void Initialize(CharSheet charSheet, GameObject entityPrefab, bool playerControlled)
+    public void Initialize(IHealth health, IStats stats, GameObject entityPrefab, bool playerControlled)
     {
-        stats = charSheet;
+        _health = health;
+        _stats = stats;
         isPlayer = playerControlled;
-        isAlive = stats.currentHP > 0;
         ResetTurn();
     }
 
@@ -32,7 +34,7 @@ public class Combatant : MonoBehaviour
 
     public void CheckDeath()
     {
-        if (!isAlive || stats.currentHP > 0) return;
+        if (!isAlive || _health.GetHealth() > 0) return;
         isAlive = false;
         onDiedEvent?.Invoke(this);
     }
@@ -50,5 +52,10 @@ public class Combatant : MonoBehaviour
         hasMovement = remainingMovement > 0.001f;
 
         useMovementEvent?.Invoke();
+    }
+
+    public int GetDexterity()
+    {
+        return _stats.GetDexterity();
     }
 }

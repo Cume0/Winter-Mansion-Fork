@@ -17,6 +17,7 @@ public class CharSheet : ScriptableObject
 
     public void Heal(int amount)
     {
+        Debug.LogWarning($"Healing {characterName} for {amount} HP.");
         currentHP += amount;
         if (currentHP > maxHP)
         {

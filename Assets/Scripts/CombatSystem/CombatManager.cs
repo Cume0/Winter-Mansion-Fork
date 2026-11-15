@@ -95,7 +95,7 @@ public class CombatManager : MonoBehaviour
     private Combatant AttachCombatant(GameObject target, bool isPlayer)
     {
         Combatant c = target.AddComponent<Combatant>();
-        c.Initialize(target.GetComponent<EntityController>().characterSheet, target, isPlayer);
+        c.Initialize(target.GetComponent<EntityController>(), target.GetComponent<EntityController>(), target, isPlayer);
         c.onDiedEvent += HandleCombatantDied;
         RollInitiative(c);
         return c;
@@ -124,7 +124,7 @@ public class CombatManager : MonoBehaviour
 
     private void RollInitiative(Combatant c)
     {
-        c.initiative = Random.Range(1, 21) + c.stats.dexterity;
+        c.initiative = Random.Range(1, 21) + c.GetDexterity();
     }
 
     private void SortByInitiative()

@@ -38,7 +38,7 @@ public class PlayerController : EntityController
         CombatManager.Instance.OnTurnEnded -= HandleTurnEnded;
     }
 
-    void Update()
+    void Update()   
     {
         moveInput = CanMove() ? move_action.ReadValue<Vector2>() : Vector2.zero;
     }
@@ -93,21 +93,12 @@ public class PlayerController : EntityController
         if (c.isPlayer) myTurn = null;
     }
 
-    public override void TakeDamage(int amount)
+    protected override void ProcessZeroHP()
     {
-        characterSheet.GetDamage(amount);
-        base.NotifyHealthChanged();
-
-        if (characterSheet.currentHP == 0)
+        if (GetHealth() <= 0)
         {
             Debug.Log("Player has died!");
-        }   
-
-        Combatant c = GetComponent<Combatant>();
-        if (c != null)
-        {
-            c.CheckDeath();
-            return;
+            // Implement game over logic here
         }
     }
 }
