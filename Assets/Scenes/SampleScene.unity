@@ -1447,6 +1447,7 @@ GameObject:
   - component: {fileID: 805855457}
   - component: {fileID: 805855456}
   - component: {fileID: 805855458}
+  - component: {fileID: 805855459}
   m_Layer: 0
   m_Name: Arrows
   m_TagString: Untagged
@@ -1563,6 +1564,26 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &805855459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805855452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9473f0651d2f0224594e9e10972b65c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArrowsUI
+  arrowsUI: {fileID: 805855452}
+  arrowUP: {fileID: 5592804459448695779, guid: 6243d6f652d8c8c408ddeb5b68eda79a, type: 3}
+  arrowDOWN: {fileID: 1007856341527198491, guid: 4ab081f0b705e0e439b5e329c4297598, type: 3}
+  arrowLEFT: {fileID: 5994741144692821487, guid: fe0ca3bafd4576a41bc7fdc964539e6d, type: 3}
+  arrowRIGHT: {fileID: 766727605031721416, guid: 6f998583819ffec459c8c9ed6196073d, type: 3}
+  arrowsCanvasGroup: {fileID: 805855458}
+  holdDuration: 1
+  fadeDuration: 0.5
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -2498,6 +2519,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy 3
       objectReference: {fileID: 0}
+    - target: {fileID: 7360945077083556103, guid: adc495dd2a3cb7e4191f931a1cdbde1d, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3205,6 +3230,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy 2
       objectReference: {fileID: 0}
+    - target: {fileID: 7360945077083556103, guid: adc495dd2a3cb7e4191f931a1cdbde1d, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3336,6 +3365,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7360945077083556103, guid: adc495dd2a3cb7e4191f931a1cdbde1d, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3349,6 +3382,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 295772169827412733, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
+      propertyPath: hoverController
+      value: 
+      objectReference: {fileID: 898071237}
     - target: {fileID: 1104627234635596561, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -3392,7 +3429,7 @@ PrefabInstance:
     - target: {fileID: 1994167328576129969, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
       propertyPath: arrowsUI
       value: 
-      objectReference: {fileID: 805855452}
+      objectReference: {fileID: 805855459}
     - target: {fileID: 1994167328576129969, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
       propertyPath: arrowsCanvasGroup
       value: 

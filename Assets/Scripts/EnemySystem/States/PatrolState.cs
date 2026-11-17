@@ -6,6 +6,7 @@ public class PatrolState : IEnemyState
     private GameObject patrolPoints;
     private int currentPatrolIndex = 0;
     private bool isPatrolling = true;
+    private float waitTime = 1f; // Время ожидания на каждой точке патруля
 
     public PatrolState(EnemyController controller)
     {
@@ -52,10 +53,15 @@ public class PatrolState : IEnemyState
         enemyController.transform.position = Vector3.MoveTowards(enemyController.transform.position, patrolPoint.position, enemyController.speed * Time.deltaTime);
         if (Vector3.Distance(enemyController.transform.position, patrolPoint.position) < 0.1f)
         {
-            currentPatrolIndex++;
-            if (currentPatrolIndex >= patrolPoints.transform.childCount)
+            waitTime -= Time.deltaTime;
+            if (waitTime <= 0f)
             {
-                currentPatrolIndex = 0;
+                waitTime = 2f; // Сброс времени ожидания
+                currentPatrolIndex++;
+                if (currentPatrolIndex >= patrolPoints.transform.childCount)
+                {
+                    currentPatrolIndex = 0;
+                }
             }
         }
     }

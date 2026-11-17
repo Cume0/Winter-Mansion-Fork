@@ -42,4 +42,14 @@ public class EnemyController : EntityController
             currentState.Enter();
         }
     }
+
+    public override void TakeDamage(int amount)
+    {
+        base.TakeDamage(amount);
+    
+        // не в бою: удар втягивает врага в бой
+        EnemyController enemy = GetComponent<EnemyController>();
+        if (enemy != null && GetHealth() > 0)
+            CombatManager.Instance.TryJoinCombat(enemy);
+    }
 }

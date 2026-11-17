@@ -1,23 +1,14 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
-using System.Collections;
+using System.Collections; 
 
-public class MusicController : MonoBehaviour
+public class SpellCastController : MonoBehaviour
 {
-    [SerializeField] private GameObject arrowsUI;
-    [SerializeField] private GameObject arrowUP;
-    [SerializeField] private GameObject arrowDOWN;
-    [SerializeField] private GameObject arrowLEFT;
-    [SerializeField] private GameObject arrowRIGHT;
-
-    // ЗАТЕМНЕНИЕ СТРЕЛОК
-    [SerializeField] private CanvasGroup arrowsCanvasGroup;
-    [SerializeField] private float holdDuration = 1f;
-    [SerializeField] private float fadeDuration = 0.5f;
     // ЗАТЕМНЕНИЕ СТРЕЛОК
 
     [SerializeField] private SpellDB spellDB;
+    [SerializeField] private SpellTargeting spellTargeting;
 
     private InputActionMap action_map_main;
     private InputActionMap action_map_music;
@@ -31,15 +22,31 @@ public class MusicController : MonoBehaviour
 
     private SpellInputBuffer spellInputBuffer;
 
-    private Coroutine activeFadeCoroutine;
-
     private Combatant myTurn;
+    private SpellData pendingSpell;
+
+    [SerializeField] private float waitTime = 0.6f;
+    private Coroutine recoverRoutine;
+
+    [SerializeField] private ArrowsUI arrowsUI;
 
     void Awake ()
     {
         spellInputBuffer = new SpellInputBuffer();
         spellInputBuffer.OnSequenceComplete += HandleSpellReady;
         spellInputBuffer.OnSequenceCancelled += HandleSequenceCancelled;
+
+        spellTargeting.OnTargetConfirmed += (targetInfo) =>
+        {
+            if (pendingSpell == null) return;
+            SpellPoop.Cast(pendingSpell, GetComponent<EntityController>(), targetInfo);
+            if (myTurn != null) myTurn.UseAction();
+            pendingSpell = null;
+        };
+        spellTargeting.OnTargetCancelled += () =>
+        {
+            pendingSpell = null;
+        };
 
         var asset = Resources.Load<InputActionAsset>("InputSystem_Actions");
 
@@ -53,8 +60,6 @@ public class MusicController : MonoBehaviour
         right_key_action = action_map_music.FindAction("Right");
 
         start_play_action = action_map_main.FindAction("PlayMusic");
-        
-        action_map_music.Disable();
     }
 
     void Start()
@@ -78,7 +83,7 @@ public class MusicController : MonoBehaviour
             HandleMusicKeys();
         }
 
-        if (action_map_music.enabled)
+        if (InputModeController.Instance.Mode == InputMode.Music)
         {
             spellInputBuffer.Tick(Time.deltaTime);
         }
@@ -88,11 +93,10 @@ public class MusicController : MonoBehaviour
     {
         if (start_play_action.WasPressedThisFrame())
         {
-            ForceFinishFade();
+            arrowsUI.ForceFinishFade();
             
-            arrowsUI.SetActive(true);
-            action_map_main.Disable();
-            action_map_music.Enable();
+            arrowsUI.TurnOnArrowsUI();
+            InputModeController.Instance.SetMode(InputMode.Music);
         }
     }
 
@@ -100,104 +104,82 @@ public class MusicController : MonoBehaviour
     {
         if (up_key_action.WasPressedThisFrame())
         {
-            Instantiate(arrowUP, arrowsUI.transform);
+            arrowsUI.SpawnUpArrow();
             spellInputBuffer.AddInput(Direction.Up);
         }
         if (down_key_action.WasPressedThisFrame())
         {
-            Instantiate(arrowDOWN, arrowsUI.transform);
+            arrowsUI.SpawnDownArrow();
             spellInputBuffer.AddInput(Direction.Down);
         }
         if (left_key_action.WasPressedThisFrame())
         {
-            Instantiate(arrowLEFT, arrowsUI.transform);
+            arrowsUI.SpawnLeftArrow();
             spellInputBuffer.AddInput(Direction.Left);
         }
         if (right_key_action.WasPressedThisFrame())
         {
-            Instantiate(arrowRIGHT, arrowsUI.transform);
+            arrowsUI.SpawnRightArrow();
             spellInputBuffer.AddInput(Direction.Right);
         }
     }
     private void HandleSpellReady(List<Direction> sequence)
     {
-        ForceFinishFade();
+        arrowsUI.ForceFinishFade();
 
         List<Direction> spellSequence = new List<Direction>(sequence);
 
         SpellData result = SpellChecker.Resolve(spellSequence, spellDB);
 
-        if (myTurn != null) myTurn.UseAction();
+        if (myTurn != null && result == null) myTurn.UseAction();
 
         if (result != null)
         {
             Debug.Log("Cast spell: " + result.spellName);
-            
-            // тут позже: SpellCaster.Cast(result);
-        }
+            if(result.scopeType == ScopeType.Self)
+            {
+                SpellPoop.Cast(result, GetComponent<EntityController>(), new TargetInfo());
+                if (myTurn != null) myTurn.UseAction();
 
-        action_map_music.Disable();
-        action_map_main.Enable();
+                WaitingTimeBeforeExplore();
+            }
+
+            else if(result.scopeType == ScopeType.SingleTarget)
+            {
+                pendingSpell = result;
+                spellTargeting.StartTargeting(result, GetComponent<EntityController>());
+            }
+            else if(result.scopeType == ScopeType.GroundPoint)
+            {
+                pendingSpell = result;
+                spellTargeting.StartTargeting(result, GetComponent<EntityController>());
+            }
+            else if(result.scopeType == ScopeType.Cone)
+            {
+                pendingSpell = result;
+                spellTargeting.StartTargeting(result, GetComponent<EntityController>());
+            }
+        }
+        else
+        {
+            WaitingTimeBeforeExplore();
+        }
 
         spellInputBuffer.Reset();
 
-        activeFadeCoroutine = StartCoroutine(FadeOutAndReset());
+        arrowsUI.TurnOffArrowsUI();
     }
     private void HandleSequenceCancelled()
     {
-        ForceFinishFade();
+        arrowsUI.ForceFinishFade();
 
         Debug.Log("Spell sequence cancelled due to timeout.");
 
-        action_map_music.Disable();
-        action_map_main.Enable();
+        WaitingTimeBeforeExplore();
 
         spellInputBuffer.Reset();
         
-        activeFadeCoroutine = StartCoroutine(FadeOutAndReset());
-    }
-
-    private void ForceFinishFade()
-    {
-        if (activeFadeCoroutine != null)
-        {
-            StopCoroutine(activeFadeCoroutine);
-            activeFadeCoroutine = null;
-            arrowsCanvasGroup.alpha = 1f;
-            DeleteAllArrows();
-            arrowsUI.SetActive(false);
-        }   
-    }
-
-    private IEnumerator FadeOutAndReset()
-    {
-        yield return new WaitForSeconds(holdDuration); // просто ждём, стрелки видны как есть
-
-        float elapsed = 0f;
-        while (elapsed < fadeDuration)
-        {
-            elapsed += Time.deltaTime;
-            arrowsCanvasGroup.alpha = Mathf.Lerp(1f, 0f, elapsed / fadeDuration);
-            yield return null; // подождать один кадр и продолжить цикл
-        }
-
-        arrowsCanvasGroup.alpha = 1f; // возвращаем alpha в исходное состояние для следующего раза
-        ResetMusicControls();
-    }
-
-    private void ResetMusicControls()
-    {
-        DeleteAllArrows();
-        
-        arrowsUI.SetActive(false);
-    }
-
-    private void DeleteAllArrows()
-    {
-        foreach (Transform child in arrowsUI.transform)
-        {
-            Destroy(child.gameObject);
-        }
+        arrowsUI.TurnOffArrowsUI();
     }
 
     // ДЛЯ БОЯ и НЕ БОЯ
@@ -210,12 +192,29 @@ public class MusicController : MonoBehaviour
     {
         if (!c.isPlayer) return;
         myTurn = null;
-        if (action_map_music.enabled) HandleSequenceCancelled();
+        if (InputModeController.Instance.Mode == InputMode.Music) HandleSequenceCancelled();
     }
 
     private bool CanCast()
     {
         if (!CombatManager.combatActive) return true;
         return myTurn != null && myTurn.hasAction;
+    }
+
+    private void WaitingTimeBeforeExplore()
+    {
+        if (recoverRoutine != null) StopCoroutine(recoverRoutine);
+        recoverRoutine = StartCoroutine(RecoverRoutine());
+    }
+
+    private IEnumerator RecoverRoutine()
+    {
+        InputModeController.Instance.SetMode(InputMode.Locked);   // пока ждём, ввод выключен
+        yield return new WaitForSeconds(waitTime);
+
+        if (!CombatManager.combatActive || myTurn != null)        // только если ход ещё мой
+            InputModeController.Instance.SetMode(InputMode.Explore);
+
+        recoverRoutine = null;
     }
 }

@@ -13,6 +13,12 @@ MonoBehaviour:
   m_Name: SpellDB
   m_EditorClassIdentifier: Assembly-CSharp::SpellConfig
   spells:
-  - sequence: 000000000000000003000000
+  - sequence: 010000000100000003000000
     spell: {fileID: 11400000, guid: 312aca457f2fd9a4390e309740fdaf06, type: 2}
+  - sequence: 020000000300000000000000
+    spell: {fileID: 11400000, guid: a0db84a77b92691439ce3c3d78cef402, type: 2}
+  - sequence: 000000000300000003000000
+    spell: {fileID: 11400000, guid: 7713897e97de26743aa92c5f7413f386, type: 2}
+  - sequence: 030000000300000003000000
+    spell: {fileID: 11400000, guid: d7258cf7c39d32d429ab5010736d99bc, type: 2}
   wildMagicPool: []

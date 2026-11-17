@@ -18,15 +18,9 @@ public class CombatManager : MonoBehaviour
     public event System.Action<Combatant> OnTurnEnded;
     public event System.Action<IReadOnlyList<Combatant>> OnCombatStarted;
     public event System.Action OnCombatEnded;
-
+    public event System.Action<Combatant> OnCombatantRemoved;
     public event System.Action<Combatant> OnCombatantPending;
     public event System.Action<IReadOnlyList<Combatant>> OnPendingMerged;
-
-    private void Update()
-    {
-        if (combatActive && Keyboard.current.spaceKey.wasPressedThisFrame)
-            EndTurn();
-    }
 
     private void Awake()
     {
@@ -88,7 +82,7 @@ public class CombatManager : MonoBehaviour
     private Combatant CreateEnemyCombatant(EnemyController enemy)
     {
         Combatant c = AttachCombatant(enemy.gameObject, false);
-        enemy.SwitchState(new InCombatState());
+        enemy.SwitchState(new InCombatState(enemy));
         return c;
     }
 
@@ -101,7 +95,8 @@ public class CombatManager : MonoBehaviour
     private Combatant AttachCombatant(GameObject target, bool isPlayer)
     {
         Combatant c = target.AddComponent<Combatant>();
-        c.Initialize(target.GetComponent<EntityController>().characterSheet, target, isPlayer);
+        c.Initialize(target.GetComponent<EntityController>(), target.GetComponent<EntityController>(), target, isPlayer);
+        c.onDiedEvent += HandleCombatantDied;
         RollInitiative(c);
         return c;
     }
@@ -129,7 +124,7 @@ public class CombatManager : MonoBehaviour
 
     private void RollInitiative(Combatant c)
     {
-        c.initiative = Random.Range(1, 21) + c.stats.dexterity;
+        c.initiative = Random.Range(1, 21) + c.GetDexterity();
     }
 
     private void SortByInitiative()
@@ -143,18 +138,21 @@ public class CombatManager : MonoBehaviour
         Combatant current = combatants[currentTurnIndex];
         currentCombatant = current;
         current.ResetTurn();
-        OnTurnStarted?.Invoke(current);
         Debug.Log($"Раунд {round}, ход: {current.name}");
+        OnTurnStarted?.Invoke(current);
     }
 
     public void EndTurn()
     {
         if (!combatActive) return;
 
-        Combatant current = combatants[currentTurnIndex];
-        OnTurnEnded?.Invoke(current);
-
+        OnTurnEnded?.Invoke(combatants[currentTurnIndex]);
         currentTurnIndex++;
+        StartNextTurn();
+    }
+
+    private void StartNextTurn()
+    {
         if (currentTurnIndex >= combatants.Count)
         {
             currentTurnIndex = 0;
@@ -192,5 +190,50 @@ public class CombatManager : MonoBehaviour
         round = 1;
 
         OnCombatEnded?.Invoke();
+    }
+
+    private void HandleCombatantDied(Combatant c)
+    {
+        c.onDiedEvent -= HandleCombatantDied;
+        RemoveCombatant(c);
+    }
+
+    public void RemoveCombatant(Combatant c)
+    {
+        // 1. Умер игрок: поражение
+        if (c.isPlayer)
+        {
+            Debug.Log("Поражение!");
+            EndCombat();
+            return;
+        }
+
+        // 2. Убираем из списка и поправляем индекс
+        int index = combatants.IndexOf(c);
+        bool wasCurrent = (c == currentCombatant);
+
+        if (index >= 0)
+        {
+            combatants.RemoveAt(index);
+            if (index < currentTurnIndex) currentTurnIndex--;   // удалили того, кто был раньше текущего
+        }
+        else
+        {
+            pendingCombatants.Remove(c);
+        }
+
+        OnCombatantRemoved?.Invoke(c);
+
+        // 3. Победа: врагов не осталось ни в бою, ни в ожидании
+        bool enemiesLeft = combatants.Exists(x => !x.isPlayer) || pendingCombatants.Count > 0;
+        if (!enemiesLeft)
+        {
+            Debug.Log("Победа!");
+            EndCombat();
+            return;
+        }
+
+        // 4. Умер тот, чей ход: индекс уже указывает на следующего
+        if (wasCurrent) StartNextTurn();
     }
 }

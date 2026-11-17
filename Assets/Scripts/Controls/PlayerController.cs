@@ -7,19 +7,22 @@ public class PlayerController : EntityController
     private InputAction move_action;
     [SerializeField] private float move_speed;
 
+    private Rigidbody rb;
+    private Vector2 moveInput;
+
     private Combatant myTurn;
 
     
 
-    void Awake()
+    protected override void Awake()
     {
+        base.Awake();
+        rb = GetComponent<Rigidbody>();
         var asset = Resources.Load<InputActionAsset>("InputSystem_Actions");
 
         action_map_main = asset.FindActionMap("Main");
 
         move_action = action_map_main.FindAction("Move");
-
-        action_map_main.Enable();
     }
 
     void Start()
@@ -35,10 +38,25 @@ public class PlayerController : EntityController
         CombatManager.Instance.OnTurnEnded -= HandleTurnEnded;
     }
 
-    void Update()
+    void Update()   
     {
-        if (CanMove())
-            HandleMovement();
+        moveInput = CanMove() ? move_action.ReadValue<Vector2>() : Vector2.zero;
+    }
+    void FixedUpdate()
+    {
+        if (moveInput == Vector2.zero) return;
+        if (CombatManager.combatActive && myTurn == null) return;   // ход мог смениться между кадрами
+
+        float distance = moveInput.magnitude * move_speed * Time.fixedDeltaTime;
+
+        if (CombatManager.combatActive)
+        {
+            distance = Mathf.Min(distance, myTurn.remainingMovement);   // не дальше остатка
+            myTurn.UseMovement(distance);
+        }
+
+        Vector3 dir = new Vector3(moveInput.x, 0f, moveInput.y).normalized;
+        rb.MovePosition(rb.position + dir * distance);
     }
 
     private bool CanMove()
@@ -73,5 +91,14 @@ public class PlayerController : EntityController
     private void HandleTurnEnded(Combatant c)
     {
         if (c.isPlayer) myTurn = null;
+    }
+
+    protected override void ProcessZeroHP()
+    {
+        if (GetHealth() <= 0)
+        {
+            Debug.Log("Player has died!");
+            // Implement game over logic here
+        }
     }
 }

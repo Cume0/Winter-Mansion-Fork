@@ -23,6 +23,7 @@ public class CombatUI : MonoBehaviour
         CombatManager.Instance.OnCombatEnded += HandleCombatEnded;
         CombatManager.Instance.OnCombatantPending += HandleCombatantPending;
         CombatManager.Instance.OnPendingMerged += HandlePendingMerged;
+        CombatManager.Instance.OnCombatantRemoved += HandleCombatantRemoved;
 
         endTurnButton.onClick.AddListener(() => CombatManager.Instance.EndTurn());
     }
@@ -36,6 +37,7 @@ public class CombatUI : MonoBehaviour
         CombatManager.Instance.OnCombatEnded -= HandleCombatEnded;
         CombatManager.Instance.OnCombatantPending -= HandleCombatantPending;
         CombatManager.Instance.OnPendingMerged -= HandlePendingMerged;
+        CombatManager.Instance.OnCombatantRemoved -= HandleCombatantRemoved;
     }
 
     private void HandleCombatStarted(IReadOnlyList<Combatant> order)
@@ -111,6 +113,15 @@ public class CombatUI : MonoBehaviour
             CombatCardView card = cards.Find(x => x.Combatant == order[i]);
             if (card != null)
                 card.transform.parent.SetSiblingIndex(i);
+        }
+    }
+    private void HandleCombatantRemoved(Combatant c)
+    {
+        CombatCardView card = cards.Find(x => x.Combatant == c);
+        if (card != null)
+        {
+            cards.Remove(card);
+            Destroy(card.transform.parent.gameObject);
         }
     }
 

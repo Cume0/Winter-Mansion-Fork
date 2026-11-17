@@ -12,9 +12,9 @@ GameObject:
   - component: {fileID: 680289499396555762}
   - component: {fileID: 8621175960331608044}
   - component: {fileID: 7687927859024147792}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Enemy Vis
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -164,5 +164,5 @@ MonoBehaviour:
   detectionRange: 5
   alarmRange: 5
   player: {fileID: 1104627234635596561, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
-  attackRange: 1
+  attackRange: 2
   patrolPoints: {fileID: 0}

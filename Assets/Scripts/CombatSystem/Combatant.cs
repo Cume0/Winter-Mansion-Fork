@@ -2,7 +2,9 @@ using UnityEngine;
 
 public class Combatant : MonoBehaviour
 {
-    public CharSheet stats;
+    private IHealth _health;
+    private IStats _stats;
+
     public int initiative;
     public bool hasAction;
     public bool hasMovement;
@@ -13,12 +15,13 @@ public class Combatant : MonoBehaviour
 
     public event System.Action useActionEvent;
     public event System.Action useMovementEvent;
+    public event System.Action<Combatant> onDiedEvent;
 
-    public void Initialize(CharSheet charSheet, GameObject entityPrefab, bool playerControlled)
+    public void Initialize(IHealth health, IStats stats, GameObject entityPrefab, bool playerControlled)
     {
-        stats = charSheet;
+        _health = health;
+        _stats = stats;
         isPlayer = playerControlled;
-        isAlive = true;
         ResetTurn();
     }
 
@@ -29,14 +32,11 @@ public class Combatant : MonoBehaviour
         remainingMovement = MovementPerTurn;
     }
 
-    public void TakeDamage(int damage)
+    public void CheckDeath()
     {
-        stats.currentHP -= damage;
-        if (stats.currentHP <= 0)
-        {
-            isAlive = false;
-            // Handle death logic here (e.g., play animation, remove from combat, etc.)
-        }
+        if (!isAlive || _health.GetHealth() > 0) return;
+        isAlive = false;
+        onDiedEvent?.Invoke(this);
     }
 
     public void UseAction()
@@ -47,17 +47,15 @@ public class Combatant : MonoBehaviour
 
     public void UseMovement(float distance)
     {
-        remainingMovement -= distance;
-        if (remainingMovement <= 0)
-        {
-            hasMovement = false;
-            remainingMovement = 0;
-        }
+        remainingMovement = Mathf.Max(0, remainingMovement - distance);
+
+        hasMovement = remainingMovement > 0.001f;
+
         useMovementEvent?.Invoke();
     }
 
-    public void TakeTurn()
+    public int GetDexterity()
     {
-        
+        return _stats.GetDexterity();
     }
 }

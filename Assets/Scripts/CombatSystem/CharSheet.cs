@@ -14,4 +14,23 @@ public class CharSheet : ScriptableObject
     public int intelligence;
     public int wisdom;
     public int charisma;
+
+    public void Heal(int amount)
+    {
+        Debug.LogWarning($"Healing {characterName} for {amount} HP.");
+        currentHP += amount;
+        if (currentHP > maxHP)
+        {
+            currentHP = maxHP;
+        }
+    }
+
+    public void GetDamage(int amount)
+    {
+        currentHP -= amount;
+        if (currentHP < 0)
+        {
+            currentHP = 0;
+        }
+    }
 }

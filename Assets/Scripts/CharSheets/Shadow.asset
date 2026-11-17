@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e90adc2a5fed7f24aa59e9f5d4fdd2b2, type: 3}
   m_Name: Shadow
   m_EditorClassIdentifier: Assembly-CSharp::CharSheet
-  characterName: 
-  maxHP: 0
-  currentHP: 0
-  strength: 0
-  dexterity: 0
-  constitution: 0
-  intelligence: 0
-  wisdom: 0
-  charisma: 0
+  characterName: Shadow
+  maxHP: 15
+  currentHP: 15
+  strength: 1
+  dexterity: 1
+  constitution: 1
+  intelligence: 1
+  wisdom: 1
+  charisma: 1
