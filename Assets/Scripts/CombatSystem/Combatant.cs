@@ -1,3 +1,4 @@
+using NUnit.Framework;
 using UnityEngine;
 
 public class Combatant : MonoBehaviour
@@ -22,6 +23,7 @@ public class Combatant : MonoBehaviour
         _health = health;
         _stats = stats;
         isPlayer = playerControlled;
+        isAlive = true;
         ResetTurn();
     }
 

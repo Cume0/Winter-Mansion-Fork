@@ -22,17 +22,12 @@ public abstract class EntityController : MonoBehaviour, IHealth, IStats
     public virtual void TakeDamage(int amount)
     {
         _currentHP = Mathf.Max(0, GetHealth() - amount);
-
         NotifyHealthChanged();
 
-        ProcessZeroHP();
-
         Combatant c = GetComponent<Combatant>();
-        if (c != null)
-        {
-            c.CheckDeath();                           // в бою: проверяем смерть
-            return;
-        }
+        if (c != null) c.CheckDeath();   // сначала бой узнаёт о смерти
+
+        ProcessZeroHP();                 // потом убираем объект
     }
 
     protected virtual void ProcessZeroHP()
