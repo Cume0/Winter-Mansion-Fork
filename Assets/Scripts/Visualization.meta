@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Scripts/Visualization.meta
 guid: 3cddf115f538ff243964dac0cd98d1c8
+========
+guid: 598e8ad97b11b4d4a9fffbd3bdbee1e6
+>>>>>>>> origin/iskander:Assets/Scripts/SpellSystem/Enums.meta
 folderAsset: yes
 DefaultImporter:
   externalObjects: {}

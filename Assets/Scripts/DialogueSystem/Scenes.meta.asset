@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d793f066730d43778c177a38740469a, type: 3}
+  m_Name: Scenes.meta
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueDB
+  sequences:
+  - id: npc_greeting
+    maxBubbles: 0
+    lines:
+    - speaker: Villager
+      speakerType: 0
+      text: Oh! A traveler. It's been a long while since anyone came this way.
+      choices: []
+    - speaker: Villager
+      speakerType: 0
+      text: The roads have been quiet ever since the wild magic started acting up.
+      choices: []
+    - speaker: Villager
+      speakerType: 0
+      text: If you're heading north, keep your wits about you.
+      choices: []
+    - speaker: Villager
+      speakerType: 0
+      text: And whatever you do, don't trust the glowing lights.
+      choices: []
+    - speaker: Villager
+      speakerType: 0
+      text: Well, that's all I know. Safe travels!
+      choices: []
+  - id: npc_choice_demo
+    maxBubbles: 0
+    lines:
+    - speaker: Villager
+      speakerType: 0
+      text: Hey there! You look like you've been walking for hours.
+      choices: []
+    - speaker: Villager
+      speakerType: 0
+      text: Tell me, what brings you out to this corner of the world?
+      choices: []
+    - speaker: Player
+      speakerType: 1
+      text: 
+      choices:
+      - direction: 0
+        preview: Just passing through
+        fullText: Just passing through. I'm heading north.
+        npcReply:
+        - speaker: Villager
+          text: North? Brave of you.
+        - speaker: Villager
+          text: The pass has been strange lately, so watch your step.
+      - direction: 3
+        preview: I'm hunting wild magic
+        fullText: I'm hunting wild magic. I heard it's been acting up around here.
+        npcReply:
+        - speaker: Villager
+          text: Ha! You and everyone else with a staff.
+        - speaker: Villager
+          text: The lights by the old well are the worst of it.
+      - direction: 1
+        preview: None of your business
+        fullText: That's none of your business, friend.
+        npcReply:
+        - speaker: Villager
+          text: Fair enough. No offense meant!
+    - speaker: Villager
+      speakerType: 0
+      text: Anyway, if you need anything, I'll be around.
+      choices: []
+    - speaker: Villager
+      speakerType: 0
+      text: Safe travels!
+      choices: []
+  - id: example_dialogue
+    maxBubbles: 0
+    lines:
+    - speaker: Villager
+      speakerType: 0
+      text: BOO
+      choices: []

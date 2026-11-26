@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 15e7a34cb5e4b44b0a4470c746a5dfd9
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - database: {fileID: 11400000, guid: 23871d3acfba94f1e9965db87ca65bc5, type: 2}
+  - bubblePrefab: {fileID: 2023453066335875534, guid: 593d4074e7bfe4282b1d693ebb33d877, type: 3}
+  - choicePanelPrefab: {fileID: 2161112464220766894, guid: b7c47244a1e0c4fd393655cf3aa2560d, type: 3}
+  - canvas: {instanceID: 0}
+  - bubbleRoot: {instanceID: 0}
+  - worldCamera: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
