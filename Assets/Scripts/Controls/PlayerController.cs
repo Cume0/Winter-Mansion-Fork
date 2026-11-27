@@ -95,10 +95,6 @@ public class PlayerController : EntityController
 
     protected override void ProcessZeroHP()
     {
-        if (GetHealth() <= 0)
-        {
-            Debug.Log("Player has died!");
-            // Implement game over logic here
-        }
+        if (GetHealth() <= 0) Debug.Log("Player has died!");
     }
 }

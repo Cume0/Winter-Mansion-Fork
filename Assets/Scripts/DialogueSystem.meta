@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Scripts/SpellSystem/Enums.meta
+guid: 02d2f7df2224f104880455d008526921
+========
 guid: bd4249393d52b41469635b6525ce8dfa
+>>>>>>>> origin/iskander:Assets/Scripts/DialogueSystem.meta
 folderAsset: yes
 DefaultImporter:
   externalObjects: {}

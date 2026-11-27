@@ -52,4 +52,11 @@ public class EnemyController : EntityController
         if (enemy != null && GetHealth() > 0)
             CombatManager.Instance.TryJoinCombat(enemy);
     }
+
+    protected override void ProcessZeroHP()
+    {
+        if (GetHealth() > 0) return;
+        SwitchState(null);
+        base.ProcessZeroHP();
+    }
 }

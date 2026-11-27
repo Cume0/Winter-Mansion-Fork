@@ -22,6 +22,7 @@ public class Combatant : MonoBehaviour
         _health = health;
         _stats = stats;
         isPlayer = playerControlled;
+        isAlive = true;
         ResetTurn();
     }
 
