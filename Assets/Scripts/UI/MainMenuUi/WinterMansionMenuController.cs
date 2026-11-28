@@ -1,3 +1,4 @@
+
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -8,43 +9,100 @@ using UnityEngine.UI;
 
 public class WinterMansionMenuController : MonoBehaviour
 {
+    // =========================================
+    // UI ROOT AND PAGES
+    // =========================================
+
     [Header("UI Root and Pages")]
+
     [SerializeField] private GameObject _menuRoot;
     [SerializeField] private CanvasGroup _menuGroup;
+
     [SerializeField] private GameObject _titlePage;
     [SerializeField] private GameObject _pausePage;
     [SerializeField] private GameObject _optionsPage;
 
+
+    // =========================================
+    // DEFAULT BUTTON SELECTION
+    // =========================================
+
     [Header("Default Selection")]
+
     [SerializeField] private Button _firstTitleButton;
     [SerializeField] private Button _firstPauseButton;
     [SerializeField] private Button _optionsBackButton;
 
-    [Header("Options")]
+
+    // =========================================
+    // AUDIO OPTIONS
+    // =========================================
+
+    [Header("Audio Options")]
+
     [SerializeField] private Slider _masterVolumeSlider;
+    [SerializeField] private Slider _musicVolumeSlider;
+    [SerializeField] private Slider _sfxVolumeSlider;
+
+    [SerializeField] private Toggle _muteAllToggle;
+
+
+    // =========================================
+    // STATUS
+    // =========================================
 
     [Header("Status")]
+
     [SerializeField] private TMP_Text _statusText;
 
+
+    // =========================================
+    // TRANSITION
+    // =========================================
+
     [Header("Transition")]
-    [SerializeField, Min(0f)] private float _fadeDuration = 0.35f;
+
+    [SerializeField, Min(0f)]
+    private float _fadeDuration = 0.35f;
+
+
+    // =========================================
+    // GAME STATE
+    // =========================================
 
     private float _savedTimeScale = 1f;
+
     private CursorLockMode _savedCursorLock;
     private bool _savedCursorVisible;
+
     private InputMode _savedInputMode = InputMode.Explore;
+
     private bool _gameStarted;
     private bool _paused;
     private bool _transitioning;
+
     private bool _optionsOpenedFromPause;
+
     private static bool _restartIntoGameplay;
+
+
+    // =========================================
+    // INITIALIZATION
+    // =========================================
 
     private IEnumerator Start()
     {
-        if (_menuRoot == null || _menuGroup == null ||
-            _titlePage == null || _pausePage == null || _optionsPage == null)
+        if (_menuRoot == null ||
+            _menuGroup == null ||
+            _titlePage == null ||
+            _pausePage == null ||
+            _optionsPage == null)
         {
-            Debug.LogError("Winter Mansion Menu: assign Menu Root, Canvas Group and all three pages.", this);
+            Debug.LogError(
+                "Winter Mansion Menu: assign Menu Root, Canvas Group and all three pages.",
+                this
+            );
+
             enabled = false;
             yield break;
         }
@@ -55,54 +113,105 @@ public class WinterMansionMenuController : MonoBehaviour
 
         _menuRoot.SetActive(true);
         _menuRoot.transform.SetAsLastSibling();
+
         _menuGroup.alpha = 1f;
         _menuGroup.interactable = true;
         _menuGroup.blocksRaycasts = true;
 
+
+        // Если сцена перезапущена кнопкой Restart,
+        // пропускаем стартовое меню.
+
         if (_restartIntoGameplay)
         {
             _restartIntoGameplay = false;
+
             _gameStarted = true;
+
             _menuRoot.SetActive(false);
+
             Time.timeScale = 1f;
+
             yield return null;
+
             SetInputMode(InputMode.Explore);
+
+            WinterMansionAudioManager.Instance?.SetMenuActive(false);
+
             yield break;
         }
 
+
+        // Обычный запуск игры: показываем главное меню.
+
         ShowTitlePage();
+
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+
         Time.timeScale = 0f;
 
-        // Let InputModeController and other scene Start methods finish first.
+        WinterMansionAudioManager.Instance?.SetMenuActive(true);
+
+
+        // Ждём завершения Start других игровых систем.
+
         yield return null;
-        _savedInputMode = InputModeController.Instance != null
+
+
+        _savedInputMode =
+            InputModeController.Instance != null
             ? InputModeController.Instance.Mode
             : InputMode.Explore;
+
+
         SetInputMode(InputMode.Locked);
+
         MenuBracketButton.UsePointerMode();
+
         SelectButton(_firstTitleButton);
 
-        if (_masterVolumeSlider != null)
-            _masterVolumeSlider.SetValueWithoutNotify(AudioListener.volume);
+
+        // Загружаем сохранённые значения громкости.
+
+        SyncAudioSettingsUI();
     }
+
+
+    // =========================================
+    // INPUT
+    // =========================================
 
     private void Update()
     {
-        if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame || _transitioning)
+        if (Keyboard.current == null)
             return;
 
-        // Escape closes the options page and returns to the page that opened it.
+        if (!Keyboard.current.escapeKey.wasPressedThisFrame)
+            return;
+
+        if (_transitioning)
+            return;
+
+
+        // Если открыта страница Options,
+        // Escape возвращает на предыдущую страницу.
+
         if (_optionsPage.activeSelf)
         {
             BackFromOptions();
             return;
         }
 
-        // On the title screen Escape does nothing (or can be wired to Quit separately).
+
+        // На главном меню Escape ничего не делает.
+
         if (!_gameStarted)
             return;
+
+
+        // Если игра уже на паузе,
+        // Escape продолжает игру.
 
         if (_paused)
         {
@@ -110,274 +219,590 @@ public class WinterMansionMenuController : MonoBehaviour
             return;
         }
 
-        // Do not steal Escape from clock puzzles, targeting, music or other locked modes.
+
+        // Не перехватываем Escape у головоломок,
+        // режима выбора цели и других систем.
+
         if (InputModeController.Instance != null &&
             InputModeController.Instance.Mode != InputMode.Explore)
+        {
             return;
+        }
+
 
         PauseGame();
     }
 
-    // ----- Title menu -----
+
+    // =========================================
+    // TITLE MENU
+    // =========================================
+
     public void NewGame()
     {
-        if (_gameStarted || _transitioning) return;
+        if (_gameStarted || _transitioning)
+            return;
+
         StartCoroutine(EnterGameplay());
     }
 
+
     public void ContinueGame()
     {
-        // No save/load system exists yet in the current project.
         ShowStatus("No save data found yet.");
     }
+
 
     public void LoadGame()
     {
         ShowStatus("Loading saved games is not implemented yet.");
     }
 
-    // ----- Pause -----
+
+    // =========================================
+    // PAUSE MENU
+    // =========================================
+
     private void PauseGame()
     {
-        if (!_gameStarted || _paused || _transitioning) return;
+        if (!_gameStarted || _paused || _transitioning)
+            return;
+
+
+        // Сохраняем состояние игры.
 
         _savedTimeScale = Time.timeScale;
+
         _savedCursorLock = Cursor.lockState;
         _savedCursorVisible = Cursor.visible;
-        _savedInputMode = InputModeController.Instance != null
+
+        _savedInputMode =
+            InputModeController.Instance != null
             ? InputModeController.Instance.Mode
             : InputMode.Explore;
 
-        // Lock gameplay, then REACTIVATE the menu root.
-        // EnterGameplay() deactivates this object, so without SetActive(true)
-        // the player gets locked and Time.timeScale becomes zero while no pause UI is visible.
+
+        // Блокируем управление игроком.
+
         SetInputMode(InputMode.Locked);
+
         Time.timeScale = 0f;
+
+
+        // Показываем курсор.
+
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
+
         _paused = true;
+
+
+        // Возвращаем меню в активное состояние.
 
         _menuRoot.SetActive(true);
         _menuRoot.transform.SetAsLastSibling();
+
         _menuGroup.alpha = 0f;
         _menuGroup.interactable = false;
         _menuGroup.blocksRaycasts = false;
 
-        // Escape was used to open pause, so keyboard navigation owns the selection initially.
+
+        // Переключаем музыку на Menu.
+
+        WinterMansionAudioManager.Instance?.SetMenuActive(true);
+
+
+        // Escape был нажат с клавиатуры,
+        // поэтому включаем навигационное выделение.
+
         MenuBracketButton.UseNavigationMode();
+
         ShowPausePage();
+
         StartCoroutine(FadeAndEnable(1f));
     }
 
+
     public void ResumeGame()
     {
-        if (!_gameStarted || !_paused || _transitioning) return;
+        if (!_gameStarted || !_paused || _transitioning)
+            return;
+
         StartCoroutine(LeaveMenuToGameplay());
     }
 
+
     public void RestartGame()
     {
-        if (!_gameStarted || !_paused || _transitioning) return;
+        if (!_gameStarted || !_paused || _transitioning)
+            return;
+
         StartCoroutine(ReloadCurrentScene(true));
     }
 
+
     public void ReturnToTitle()
     {
-        if (!_gameStarted || !_paused || _transitioning) return;
+        if (!_gameStarted || !_paused || _transitioning)
+            return;
+
         StartCoroutine(ReloadCurrentScene(false));
     }
 
-    // ----- Options -----
+
+    // =========================================
+    // OPTIONS PAGE
+    // =========================================
+
     public void OpenOptions()
     {
-        if (_transitioning || _optionsPage == null) return;
+        if (_transitioning || _optionsPage == null)
+            return;
+
 
         _optionsOpenedFromPause = _paused;
 
-        // Clear the EventSystem selection BEFORE disabling the old page.
-        // Otherwise the hidden PauseOptionsButton can remain the selected object.
+
+        // Очищаем старое выделение EventSystem.
+
         ClearEventSystemSelection();
+
         ResetBracketVisuals(_titlePage);
         ResetBracketVisuals(_pausePage);
+
+
+        // Переключаем страницы.
 
         _titlePage.SetActive(false);
         _pausePage.SetActive(false);
         _optionsPage.SetActive(true);
 
-        if (_masterVolumeSlider != null)
-            _masterVolumeSlider.SetValueWithoutNotify(AudioListener.volume);
+
+        // Обновляем значения всех регуляторов.
+
+        SyncAudioSettingsUI();
+
+
+        // Выбираем кнопку Back.
+
+        MenuBracketButton.UseNavigationMode();
 
         SelectButton(_optionsBackButton);
     }
 
+
     public void BackFromOptions()
     {
-        if (_optionsPage == null) return;
+        if (_optionsPage == null)
+            return;
 
-        // Also clear the Back button's selection/hover before leaving Options.
+
+        // Убираем выделение кнопки Back.
+
         ClearEventSystemSelection();
+
         ResetBracketVisuals(_optionsPage);
+
         _optionsPage.SetActive(false);
 
+
+        // Возвращаем страницу,
+        // из которой открывались настройки.
+
         if (_optionsOpenedFromPause)
-            ShowPausePage();
-        else
-            ShowTitlePage();
-
-        SelectButton(_optionsOpenedFromPause ? _firstPauseButton : _firstTitleButton);
-    }
-
-    private void ClearEventSystemSelection()
-    {
-        if (EventSystem.current != null)
-            EventSystem.current.SetSelectedGameObject(null);
-    }
-
-    private static void ResetBracketVisuals(GameObject page)
-    {
-        if (page == null) return;
-
-        MenuBracketButton[] bracketButtons =
-            page.GetComponentsInChildren<MenuBracketButton>(true);
-
-        foreach (MenuBracketButton bracketButton in bracketButtons)
         {
-            if (bracketButton != null)
-                bracketButton.ResetVisualState();
+            ShowPausePage();
         }
+        else
+        {
+            ShowTitlePage();
+        }
+
+
+        SelectButton(
+            _optionsOpenedFromPause
+            ? _firstPauseButton
+            : _firstTitleButton
+        );
     }
+
+
+    // =========================================
+    // AUDIO VOLUME CONTROL
+    // =========================================
 
     public void SetMasterVolume(float value)
     {
-        AudioListener.volume = Mathf.Clamp01(value);
+        WinterMansionAudioManager.Instance?.SetMasterVolume(value);
     }
 
-    // ----- Quit -----
+
+    public void SetMusicVolume(float value)
+    {
+        WinterMansionAudioManager.Instance?.SetMusicVolume(value);
+    }
+
+
+    public void SetSfxVolume(float value)
+    {
+        WinterMansionAudioManager.Instance?.SetSfxVolume(value);
+    }
+
+
+    public void SetMuteAll(bool muted)
+    {
+        WinterMansionAudioManager.Instance?.SetMuteAll(muted);
+    }
+
+
+    // =========================================
+    // SYNCHRONIZE AUDIO UI
+    // =========================================
+
+    private void SyncAudioSettingsUI()
+    {
+        WinterMansionAudioManager audio =
+            WinterMansionAudioManager.Instance;
+
+        if (audio == null)
+        {
+            Debug.LogWarning(
+                "WinterMansionAudioManager was not found."
+            );
+
+            return;
+        }
+
+
+        if (_masterVolumeSlider != null)
+        {
+            _masterVolumeSlider.SetValueWithoutNotify(
+                audio.MasterVolume
+            );
+        }
+
+
+        if (_musicVolumeSlider != null)
+        {
+            _musicVolumeSlider.SetValueWithoutNotify(
+                audio.MusicVolume
+            );
+        }
+
+
+        if (_sfxVolumeSlider != null)
+        {
+            _sfxVolumeSlider.SetValueWithoutNotify(
+                audio.SfxVolume
+            );
+        }
+
+
+        if (_muteAllToggle != null)
+        {
+            _muteAllToggle.SetIsOnWithoutNotify(
+                audio.IsMuted
+            );
+        }
+    }
+
+
+    // =========================================
+    // QUIT
+    // =========================================
+
     public void QuitGame()
     {
         Application.Quit();
+
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #endif
     }
 
-    // ----- Page setup -----
+
+    // =========================================
+    // PAGE SETUP
+    // =========================================
+
     private void ShowTitlePage()
     {
         _titlePage.SetActive(true);
         _pausePage.SetActive(false);
         _optionsPage.SetActive(false);
+
         ClearStatus();
     }
+
 
     private void ShowPausePage()
     {
         _titlePage.SetActive(false);
         _pausePage.SetActive(true);
         _optionsPage.SetActive(false);
+
         ClearStatus();
     }
 
+
     private void ShowStatus(string message)
     {
-        if (_statusText != null) _statusText.text = message;
+        if (_statusText != null)
+            _statusText.text = message;
+
         Debug.Log(message);
     }
 
+
     private void ClearStatus()
     {
-        if (_statusText != null) _statusText.text = string.Empty;
+        if (_statusText != null)
+            _statusText.text = string.Empty;
     }
 
-    // ----- Transitions -----
+
+    // =========================================
+    // EVENT SYSTEM AND BRACKETS
+    // =========================================
+
+    private void ClearEventSystemSelection()
+    {
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
+    }
+
+
+    private static void ResetBracketVisuals(GameObject page)
+    {
+        if (page == null)
+            return;
+
+
+        MenuBracketButton[] bracketButtons =
+            page.GetComponentsInChildren<MenuBracketButton>(true);
+
+
+        foreach (MenuBracketButton bracketButton in bracketButtons)
+        {
+            if (bracketButton != null)
+            {
+                bracketButton.ResetVisualState();
+            }
+        }
+    }
+
+
+    private void SelectButton(Button button)
+    {
+        if (button == null || EventSystem.current == null)
+            return;
+
+
+        EventSystem.current.SetSelectedGameObject(null);
+
+        EventSystem.current.SetSelectedGameObject(
+            button.gameObject
+        );
+    }
+
+
+    // =========================================
+    // GAMEPLAY TRANSITIONS
+    // =========================================
+
     private IEnumerator EnterGameplay()
     {
         _transitioning = true;
+
+
+        // Плавно скрываем меню.
+
         yield return FadeTo(0f);
+
+
         _menuRoot.SetActive(false);
+
+
+        // Запускаем игровое время.
+
         _savedTimeScale = 1f;
+
         Time.timeScale = 1f;
+
+
+        // Возвращаем управление игроку.
+
         SetInputMode(InputMode.Explore);
+
+
         Cursor.lockState = _savedCursorLock;
         Cursor.visible = _savedCursorVisible;
+
+
         _gameStarted = true;
         _paused = false;
+
+
+        // Переключаем музыку на исследование.
+
+        WinterMansionAudioManager.Instance?.SetMenuActive(false);
+
+
         _transitioning = false;
     }
+
 
     private IEnumerator LeaveMenuToGameplay()
     {
         _transitioning = true;
+
+
         yield return FadeTo(0f);
+
+
         _menuRoot.SetActive(false);
+
+
+        // Восстанавливаем время.
+
         Time.timeScale = _savedTimeScale;
+
+
+        // Восстанавливаем предыдущий режим управления.
+
         SetInputMode(_savedInputMode);
+
+
         Cursor.lockState = _savedCursorLock;
         Cursor.visible = _savedCursorVisible;
+
+
         _paused = false;
+
+
+        // Возвращаем музыку текущего игрового состояния.
+
+        WinterMansionAudioManager.Instance?.SetMenuActive(false);
+
+
         _transitioning = false;
     }
+
 
     private IEnumerator ReloadCurrentScene(bool restartIntoGameplay)
     {
         _transitioning = true;
+
+
         yield return FadeTo(0f);
 
+
         _restartIntoGameplay = restartIntoGameplay;
+
+
+        // Не оставляем время остановленным при загрузке сцены.
+
         Time.timeScale = 1f;
+
+
         SetInputMode(InputMode.Explore);
+
+
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+
+
+        SceneManager.LoadScene(
+            SceneManager.GetActiveScene().buildIndex
+        );
     }
+
+
+    // =========================================
+    // MENU FADE
+    // =========================================
 
     private IEnumerator FadeAndEnable(float target)
     {
         _transitioning = true;
+
         _menuGroup.interactable = false;
         _menuGroup.blocksRaycasts = false;
+
+
         yield return FadeTo(target);
+
+
         _menuGroup.interactable = true;
         _menuGroup.blocksRaycasts = true;
+
+
         _transitioning = false;
 
+
         if (_paused)
+        {
             SelectButton(_firstPauseButton);
+        }
         else if (!_gameStarted)
+        {
             SelectButton(_firstTitleButton);
+        }
     }
+
 
     private IEnumerator FadeTo(float targetAlpha)
     {
         float start = _menuGroup.alpha;
+
+
         if (_fadeDuration <= 0f)
         {
             _menuGroup.alpha = targetAlpha;
             yield break;
         }
 
+
         float elapsed = 0f;
+
+
         while (elapsed < _fadeDuration)
         {
             elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / _fadeDuration);
-            _menuGroup.alpha = Mathf.Lerp(start, targetAlpha, Mathf.SmoothStep(0f, 1f, t));
+
+
+            float t = Mathf.Clamp01(
+                elapsed / _fadeDuration
+            );
+
+
+            _menuGroup.alpha = Mathf.Lerp(
+                start,
+                targetAlpha,
+                Mathf.SmoothStep(0f, 1f, t)
+            );
+
+
             yield return null;
         }
+
+
         _menuGroup.alpha = targetAlpha;
     }
 
-    private void SelectButton(Button button)
-    {
-        if (button == null || EventSystem.current == null) return;
-        EventSystem.current.SetSelectedGameObject(null);
-        EventSystem.current.SetSelectedGameObject(button.gameObject);
-    }
+
+    // =========================================
+    // INPUT MODE
+    // =========================================
 
     private void SetInputMode(InputMode mode)
     {
         if (InputModeController.Instance != null)
+        {
             InputModeController.Instance.SetMode(mode);
+        }
     }
 }
