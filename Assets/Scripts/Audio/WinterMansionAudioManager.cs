@@ -595,11 +595,16 @@ public class WinterMansionAudioManager : MonoBehaviour
 
     public void SetMusicVolume(float value)
     {
+        Debug.Log($"[AUDIO] Received value: {value}");
+
         _musicVolume = Mathf.Clamp01(value);
 
         ApplyMusicVolumes();
 
         PlayerPrefs.SetFloat(MUSIC_KEY, _musicVolume);
+        PlayerPrefs.Save();
+
+        Debug.Log($"[AUDIO] Saved value: {_musicVolume * 100f}%");
     }
 
 

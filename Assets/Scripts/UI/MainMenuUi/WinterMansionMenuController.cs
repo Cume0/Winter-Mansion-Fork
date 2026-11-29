@@ -440,7 +440,20 @@ public class WinterMansionMenuController : MonoBehaviour
 
     public void SetMusicVolume(float value)
     {
-        WinterMansionAudioManager.Instance?.SetMusicVolume(value);
+        Debug.Log($"[MENU] Slider sent value: {value}");
+
+        if (WinterMansionAudioManager.Instance == null)
+        {
+            Debug.LogError("[MENU] AudioManager Instance is NULL!");
+            return;
+        }
+
+        WinterMansionAudioManager.Instance.SetMusicVolume(value);
+
+        Debug.Log(
+            $"[MENU] AudioManager now has: " +
+            $"{WinterMansionAudioManager.Instance.MusicVolume * 100f}%"
+        );
     }
 
 
