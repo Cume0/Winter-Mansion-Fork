@@ -62,9 +62,10 @@ public class WinterMansionMenuController : MonoBehaviour
 
     [Header("Transition")]
 
+    [SerializeField] private ScreenFade _screenFade;
+
     [SerializeField, Min(0f)]
     private float _fadeDuration = 0.35f;
-
 
     // =========================================
     // GAME STATE
@@ -709,25 +710,57 @@ public class WinterMansionMenuController : MonoBehaviour
     {
         _transitioning = true;
 
+        // Проверяем, назначен ли ScreenFade.
+        if (_screenFade == null)
+        {
+            Debug.LogError(
+                "Winter Mansion Menu: ScreenFade is not assigned. " +
+                "Assign the FadeOverlay object in the Inspector.",
+                this
+            );
 
-        yield return FadeTo(0f);
+            _transitioning = false;
+            yield break;
+        }
 
+        // Запрещаем взаимодействие с кнопками во время перехода.
+        _menuGroup.interactable = false;
+        _menuGroup.blocksRaycasts = false;
 
+        ClearEventSystemSelection();
+        ResetBracketVisuals(_pausePage);
+
+        // Запускаем полное затемнение экрана.
+        bool fadeCompleted = false;
+
+        _screenFade.FadeToBlack(() =>
+        {
+            fadeCompleted = true;
+        });
+
+        // Ждём, пока экран полностью не станет чёрным.
+        // Используем unscaled-время внутри ScreenFade,
+        // поэтому пауза не мешает анимации.
+
+        while (!fadeCompleted)
+        {
+            yield return null;
+        }
+
+        // Сохраняем поведение Restart и Return to Title.
         _restartIntoGameplay = restartIntoGameplay;
 
-
-        // Не оставляем время остановленным при загрузке сцены.
-
+        // Возвращаем нормальное время перед загрузкой сцены.
         Time.timeScale = 1f;
 
-
+        // Сбрасываем режим управления.
         SetInputMode(InputMode.Explore);
 
-
+        // Показываем курсор.
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
-
+        // Загружаем текущую сцену заново.
         SceneManager.LoadScene(
             SceneManager.GetActiveScene().buildIndex
         );

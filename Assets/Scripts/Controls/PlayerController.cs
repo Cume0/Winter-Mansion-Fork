@@ -95,6 +95,16 @@ public class PlayerController : EntityController
 
     protected override void ProcessZeroHP()
     {
-        if (GetHealth() <= 0) Debug.Log("Player has died!");
+        if (GetHealth() <= 0)
+        {
+            if (DeathSequenceController.Instance != null)
+            {
+                DeathSequenceController.Instance.StartDeathSequence();
+            }
+            else
+            {
+                Debug.LogError("DeathControllSystem was not found in the scene");
+            }
+        }
     }
 }

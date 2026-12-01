@@ -7,32 +7,60 @@ public class ScreenFade : MonoBehaviour
     [Header("Fade Settings")]
     [SerializeField] private CanvasGroup _fadeGroup;
 
-    [SerializeField, Range(0f, 1f)] private float _darkness = 0.65f;
+    [SerializeField, Range(0f, 1f)]
+    private float _darkness = 0.65f;
 
-    [SerializeField] private float _fadeDuration = 0.6f;
-    
+    [SerializeField]
+    private float _fadeDuration = 0.6f;
+
     private Coroutine _fadeCoroutine;
 
     private void Awake()
     {
         if (_fadeGroup == null)
             _fadeGroup = GetComponent<CanvasGroup>();
+
         if (_fadeGroup == null)
         {
-            Debug.LogError("ScreenFade requires CanvasGroup!");
+            Debug.LogError("ScreenFade requires CanvasGroup!", this);
             return;
         }
 
         _fadeGroup.alpha = 0f;
         _fadeGroup.interactable = false;
         _fadeGroup.blocksRaycasts = false;
-        _fadeGroup.blocksRaycasts = false;
     }
+
+    // Обычное затемнение до значения _darkness.
+    // Сохраняем это поведение для существующих головоломок.
 
     public void FadeIn(Action onComplete = null)
     {
         FadeTo(_darkness, onComplete);
     }
+
+    // Полное затемнение экрана до чёрного.
+    // Используется при переходе к главному меню.
+
+    public void FadeToBlack(Action onComplete = null)
+    {
+        if (_fadeGroup == null)
+        {
+            onComplete?.Invoke();
+            return;
+        }
+
+        // FadeOverlay должен находиться выше MenuRoot
+        // и остальных UI-элементов.
+        transform.SetAsLastSibling();
+
+        _fadeGroup.interactable = false;
+        _fadeGroup.blocksRaycasts = true;
+
+        FadeTo(1f, onComplete);
+    }
+
+    // Убирает затемнение полностью.
 
     public void FadeOut(Action onComplete = null)
     {
@@ -49,14 +77,17 @@ public class ScreenFade : MonoBehaviour
 
         if (_fadeCoroutine != null)
         {
-            StopCoroutine((_fadeCoroutine));
+            StopCoroutine(_fadeCoroutine);
         }
 
-        _fadeCoroutine = StartCoroutine(FadeRoutine(target, onComplete));
+        _fadeCoroutine = StartCoroutine(
+            FadeRoutine(target, onComplete)
+        );
     }
 
     private IEnumerator FadeRoutine(
-        float target, Action onComplete)
+        float target,
+        Action onComplete)
     {
         float start = _fadeGroup.alpha;
         float elapsed = 0f;
@@ -65,16 +96,23 @@ public class ScreenFade : MonoBehaviour
         {
             elapsed += Time.unscaledDeltaTime;
 
-            float t = _fadeDuration <= 0f ? 1f : Mathf.Clamp01(elapsed / _fadeDuration);
-            
-            _fadeGroup.alpha = Mathf.SmoothStep(start, target, t);
+            float t = _fadeDuration <= 0f
+                ? 1f
+                : Mathf.Clamp01(elapsed / _fadeDuration);
+
+            _fadeGroup.alpha = Mathf.SmoothStep(
+                start,
+                target,
+                t
+            );
 
             yield return null;
         }
 
         _fadeGroup.alpha = target;
+
         _fadeCoroutine = null;
-        
+
         onComplete?.Invoke();
     }
 }
