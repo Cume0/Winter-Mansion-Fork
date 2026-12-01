@@ -230,11 +230,33 @@ public class WinterMansionAudioManager : MonoBehaviour
             return;
 
         _deathAudioActive = true;
-        
-        //Ne budet crossfada
+
+        // Останавливаем текущий переход между музыкальными треками.
         StopCurrentFade();
-        
-        Debug.Log("DeathAudioStarted");
+
+        // Находим источник, который сейчас слышен громче.
+        AudioSource dominantSource = GetLoudestPlayingSource();
+
+        if (dominantSource != null)
+        {
+            AudioSource otherSource = GetOtherSource(dominantSource);
+
+            // Останавливаем второй источник, чтобы не было
+            // наложения боевой и исследовательской музыки.
+
+            if (otherSource != null)
+            {
+                otherSource.Stop();
+                SetSourceWeight(otherSource, 0f);
+            }
+
+            // Оставляем только текущую основную музыку.
+            SetSourceWeight(dominantSource, 1f);
+
+            ApplyMusicVolumes();
+        }
+
+        Debug.Log("AudioManager: Death audio transition started.");
     }
 
 

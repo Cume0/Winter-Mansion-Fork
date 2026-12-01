@@ -27,6 +27,14 @@ public class DeathSequenceController : MonoBehaviour
 
     [SerializeField, Min(0f)]
     private float _buttonsFadeDuration = 0.4f;
+    
+    [SerializeField] private RectTransform _buttonsRectTransform;
+
+    [SerializeField, Min(0f)]
+    private float _buttonsSlideDistance = 40f;
+
+    private Vector2 _buttonsFinalPosition;
+    private Vector3 _buttonsFinalScale;
 
     [Header("Vignette Settings")]
     [SerializeField, Min(0f)]
@@ -113,6 +121,15 @@ public class DeathSequenceController : MonoBehaviour
         if (_buttonsCanvasGroup != null)
         {
             _buttonsCanvasGroup.alpha = 0f;
+            if (_buttonsRectTransform != null)
+            {
+                _buttonsRectTransform.anchoredPosition =
+                    _buttonsFinalPosition +
+                    Vector2.down * _buttonsSlideDistance;
+
+                _buttonsRectTransform.localScale =
+                    _buttonsFinalScale * 0.97f;
+            }
             _buttonsCanvasGroup.interactable = false;
             _buttonsCanvasGroup.blocksRaycasts = false;
         }
@@ -163,6 +180,23 @@ public class DeathSequenceController : MonoBehaviour
                 {
                     _buttonsCanvasGroup =
                         buttons.GetComponent<CanvasGroup>();
+                }
+            }
+            if (_buttonsCanvasGroup != null)
+            {
+                if (_buttonsRectTransform == null)
+                {
+                    _buttonsRectTransform =
+                        _buttonsCanvasGroup.GetComponent<RectTransform>();
+                }
+
+                if (_buttonsRectTransform != null)
+                {
+                    _buttonsFinalPosition =
+                        _buttonsRectTransform.anchoredPosition;
+
+                    _buttonsFinalScale =
+                        _buttonsRectTransform.localScale;
                 }
             }
         }
@@ -307,6 +341,7 @@ public class DeathSequenceController : MonoBehaviour
 
             UpdateVignette(acceleratedT);
             UpdateWorldAudio(acceleratedT);
+            UpdateHeartbeat(acceleratedT);
 
             yield return null;
         }
@@ -314,9 +349,6 @@ public class DeathSequenceController : MonoBehaviour
         UpdateVignette(1f);
         UpdateWorldAudio(1f);
         UpdateHeartbeat(1f);
-
-// Гарантируем полную тишину игрового мира.
-        AudioListener.volume = 0f;
 
         // Гарантируем абсолютную тишину окружающего мира.
         AudioListener.volume = 0f;
@@ -508,42 +540,58 @@ public class DeathSequenceController : MonoBehaviour
     }
 
 
+    
     private IEnumerator FadeInGameOverUI()
     {
-        // Сначала появляется GAME OVER.
+        // ЭТАП 1.
+        // Появляется надпись GAME OVER
+        // вместе с фоном панели.
+
         yield return FadeCanvasGroup(
             _gameOverCanvasGroup,
             1f,
             _gameOverFadeDuration
         );
 
-        // Даём игроку секунду увидеть надпись.
+
+        // ЭТАП 2.
+        // Ждём одну секунду, чтобы игрок
+        // успел увидеть надпись.
+
         yield return new WaitForSecondsRealtime(
             _buttonsAppearDelay
         );
 
-        // Теперь появляются кнопки.
+
+        // ЭТАП 3.
+        // Кнопки появляются снизу вверх.
+
         if (_buttonsCanvasGroup != null)
         {
-            yield return FadeCanvasGroup(
-                _buttonsCanvasGroup,
-                1f,
-                _buttonsFadeDuration
-            );
+            yield return FadeButtonsIn();
 
             _buttonsCanvasGroup.interactable = true;
             _buttonsCanvasGroup.blocksRaycasts = true;
         }
 
+
+        // ЭТАП 4.
+        // Разрешаем взаимодействие с Game Over.
+
         _gameOverCanvasGroup.interactable = true;
         _gameOverCanvasGroup.blocksRaycasts = true;
 
-        // Выделяем Restart для навигации.
+
+        // ЭТАП 5.
+        // Выбираем первую кнопку для клавиатуры.
+
         if (EventSystem.current != null)
         {
             Button firstButton = _buttonsCanvasGroup != null
                 ? _buttonsCanvasGroup.GetComponentInChildren<Button>(true)
                 : null;
+
+            MenuBracketButton.UseNavigationMode();
 
             EventSystem.current.SetSelectedGameObject(
                 firstButton != null
@@ -552,8 +600,9 @@ public class DeathSequenceController : MonoBehaviour
             );
         }
 
-        Debug.Log("Game Over screen displayed.");
+        Debug.Log("Game Over screen displayed!");
     }
+
 
 
     // =========================================
@@ -597,6 +646,76 @@ public class DeathSequenceController : MonoBehaviour
     }
 
 
+    
+    private IEnumerator FadeButtonsIn()
+    {
+        if (_buttonsCanvasGroup == null)
+            yield break;
+
+        float elapsed = 0f;
+
+        Vector2 startPosition = _buttonsRectTransform != null
+            ? _buttonsRectTransform.anchoredPosition
+            : Vector2.zero;
+
+        Vector2 targetPosition = _buttonsFinalPosition;
+
+        Vector3 startScale = _buttonsFinalScale * 0.97f;
+
+        if (_buttonsFadeDuration <= 0f)
+        {
+            _buttonsCanvasGroup.alpha = 1f;
+
+            if (_buttonsRectTransform != null)
+            {
+                _buttonsRectTransform.anchoredPosition = targetPosition;
+                _buttonsRectTransform.localScale = _buttonsFinalScale;
+            }
+
+            yield break;
+        }
+
+        while (elapsed < _buttonsFadeDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+
+            float t = Mathf.Clamp01(
+                elapsed / _buttonsFadeDuration
+            );
+
+            // Плавное замедление ближе к окончанию.
+            float eased = 1f - Mathf.Pow(1f - t, 3f);
+
+            _buttonsCanvasGroup.alpha = eased;
+
+            if (_buttonsRectTransform != null)
+            {
+                _buttonsRectTransform.anchoredPosition =
+                    Vector2.Lerp(
+                        startPosition,
+                        targetPosition,
+                        eased
+                    );
+
+                _buttonsRectTransform.localScale =
+                    Vector3.Lerp(
+                        startScale,
+                        _buttonsFinalScale,
+                        eased
+                    );
+            }
+
+            yield return null;
+        }
+
+        _buttonsCanvasGroup.alpha = 1f;
+
+        if (_buttonsRectTransform != null)
+        {
+            _buttonsRectTransform.anchoredPosition = targetPosition;
+            _buttonsRectTransform.localScale = _buttonsFinalScale;
+        }
+    }
     // =========================================
     // QUIT
     // =========================================
