@@ -5,27 +5,47 @@ public static class SpellPoop
 {
     public const float ConeAngle = 120f;
 
-    static public void Cast(SpellData spell, EntityController caster, TargetInfo target)
+    public static void Cast(SpellData spell, EntityController caster, TargetInfo target)
     {
-        switch (spell.effectType)
-        {
-            case EffectType.Spawn:
-                Spawn(spell, caster, target);
-                break;
-            case EffectType.Damage:
-                Damage(spell, caster, target);
-                break;
-            case EffectType.Heal:
-                Heal(spell, caster, target);
-                break;
-            // case EffectType.Stun:
-            //     Stun(spell, caster, target);
-            //     break;
-            // case EffectType.Dispel:
-            //     Dispel(spell, caster, target);
-            //     break;
+        if (spell.effectType.HasFlag(EffectType.Spawn))
+            Spawn(spell, caster, target);
 
+        int roll = RandomizeDamage(spell);   // один бросок на всех целей, как в DnD
+
+        foreach (EntityController t in ResolveTargets(spell, caster, target))
+            ApplyEffects(spell, caster, t, roll);
+    }
+
+    private static List<EntityController> ResolveTargets(SpellData spell, EntityController caster, TargetInfo target)
+    {
+        switch (spell.scopeType)
+        {
+            case ScopeType.Self:
+                return new List<EntityController> { caster };
+            case ScopeType.SingleTarget:
+                return target.enemy != null
+                    ? new List<EntityController> { target.enemy }
+                    : new List<EntityController>();
+            case ScopeType.Cone:
+                return FindEnemiesInCone(caster.transform.position, target.direction, spell.range, ConeAngle);
+            default:                                   // GroundPoint: целей нет, только точка
+                return new List<EntityController>();
         }
+    }
+
+    private static void ApplyEffects(SpellData spell, EntityController caster, EntityController t, int roll)
+    {
+        if (spell.effectType.HasFlag(EffectType.Damage)) t.TakeDamage(roll);
+
+        if (t == null || t.GetHealth() <= 0) return;   // умер от урона: остальное не нужно
+
+        if (spell.effectType.HasFlag(EffectType.Heal)) t.Heal(roll);
+
+        StatusHolder holder = t.GetComponent<StatusHolder>();
+        if (holder == null) return;
+
+        if (spell.effectType.HasFlag(EffectType.Dispel))      holder.RemoveAllDispellable();
+        if (spell.effectType.HasFlag(EffectType.ApplyStatus)) holder.Apply(spell.statusEffect, caster);
     }
 
     static private void Spawn(SpellData spell, EntityController caster, TargetInfo target)

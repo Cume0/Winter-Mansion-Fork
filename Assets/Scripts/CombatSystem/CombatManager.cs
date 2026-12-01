@@ -1,10 +1,12 @@
 using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 public class CombatManager : MonoBehaviour
 {
     public static CombatManager Instance { get; private set; }
+    public const float RoundDuration = 6f;
 
     [SerializeField] private List<Combatant> combatants = new List<Combatant>();        // ходят в текущем раунде
     [SerializeField] private List<Combatant> pendingCombatants = new List<Combatant>(); // подключились посреди раунда
@@ -137,16 +139,31 @@ public class CombatManager : MonoBehaviour
     {
         Combatant current = combatants[currentTurnIndex];
         currentCombatant = current;
+
         current.ResetTurn();
+        current.TickTurnStart();  
+        if (!current.isAlive) return;
+
         Debug.Log($"Раунд {round}, ход: {current.name}");
         OnTurnStarted?.Invoke(current);
+
+        if (current.IsStunned)                       // оглушён: ход пропускается с паузой
+            StartCoroutine(SkipTurnAfterDelay(current));
+    }
+    private IEnumerator SkipTurnAfterDelay(Combatant c)
+    {
+        yield return new WaitForSeconds(1f);
+        if (combatActive && currentCombatant == c) EndTurn();   // ход мог закончиться по другой причине
     }
 
     public void EndTurn()
     {
         if (!combatActive) return;
 
-        OnTurnEnded?.Invoke(combatants[currentTurnIndex]);
+        Combatant ending = combatants[currentTurnIndex];
+        ending.TickTurnEnd();                        // спасбросок яда, счётчик раундов
+        OnTurnEnded?.Invoke(ending);
+
         currentTurnIndex++;
         StartNextTurn();
     }

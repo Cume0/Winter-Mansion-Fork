@@ -10,21 +10,24 @@ public enum StatusFlags
     CannotCast = 1 << 2
 }
 
-public abstract class StatusEffectData : ScriptableObject
+[CreateAssetMenu(fileName = "NewStatus", menuName = "Status/Effect")]
+public class StatusEffectData : ScriptableObject
 {
     [Header("Effect Info")]
     public string effectName;
     public int durationRounds = 3;
+    public Sprite icon;
 
     [Header("Properties")]
     public bool dispellable = true;
     public StatusFlags flags;
+    public bool isHostile = true; // Враждебный ли эффект
 
-    public virtual void OnApply(ActiveEffect effect) { }
+    public void OnApply(ActiveEffect effect) { }
 
-    public virtual void OnTurnStart(ActiveEffect effect) { }
+    public void OnTurnStart(ActiveEffect effect) { }
 
-    public virtual void OnTurnEnd(ActiveEffect effect) { }
+    public void OnTurnEnd(ActiveEffect effect) { }
 
-    public virtual void OnRemove(ActiveEffect effect) { }
+    public void OnRemove(ActiveEffect effect) { }
 }

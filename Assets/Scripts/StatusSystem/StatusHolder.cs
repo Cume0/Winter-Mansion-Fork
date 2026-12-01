@@ -1,16 +1,40 @@
 
 using System.Collections.Generic;
 using UnityEngine;
+using System;
 
 public class StatusHolder : MonoBehaviour
 {
     [SerializeField] private List<ActiveEffect> activeEffects = new();
+    public IReadOnlyList<ActiveEffect> ActiveEffects => activeEffects;
+    private float outOfCombatTimer = 0f;
 
     private EntityController entity;
+
+    public event Action<ActiveEffect> OnEffectAdded, OnEffectRemoved;
 
     private void Awake()
     {
         entity = GetComponent<EntityController>();
+    }
+
+    private void Update()
+    {
+        // в бою эффекты тикают по ходам, а не по времени
+        // без эффектов таймер стоит, чтобы первый эффект получил полные 6 секунд
+        if (CombatManager.combatActive || activeEffects.Count == 0)
+        {
+            outOfCombatTimer = 0f;
+            return;
+        }
+
+        outOfCombatTimer += Time.deltaTime;
+        if (outOfCombatTimer < CombatManager.RoundDuration) return;
+
+        outOfCombatTimer = 0f;
+        TickTurnStart();
+        if (entity.GetHealth() <= 0) return;   // яд убил, дальше тикать некому
+        TickTurnEnd();
     }
 
     // Наложение эффекта
@@ -35,6 +59,11 @@ public class StatusHolder : MonoBehaviour
         activeEffects.Add(newEffect);
 
         data.OnApply(newEffect);
+        OnEffectAdded?.Invoke(newEffect);
+
+        // враждебный эффект на спокойного врага = нападение, начинается бой
+        if (data.isHostile && entity is EnemyController enemy && entity.GetHealth() > 0)
+            CombatManager.Instance.TryJoinCombat(enemy);
     }
 
     // Снятие конкретного эффекта
@@ -45,6 +74,7 @@ public class StatusHolder : MonoBehaviour
         if (activeEffects.Remove(effect))
         {
             effect.data.OnRemove(effect);
+            OnEffectRemoved?.Invoke(effect);
         }
     }
 
@@ -57,6 +87,12 @@ public class StatusHolder : MonoBehaviour
         {
             Remove(effect);
         }
+    }
+    // Снятие всех эффектов
+    public void RemoveAllDispellable()
+    {
+        foreach (var effect in activeEffects.ToArray())
+            if (effect.CanBeRemoved()) Remove(effect);
     }
 
     // Проверка наличия определённого статуса

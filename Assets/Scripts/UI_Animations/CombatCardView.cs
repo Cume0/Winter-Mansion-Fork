@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,6 +20,13 @@ public class CombatCardView : MonoBehaviour
     [SerializeField] private float activeOffsetY = -40f;
     [SerializeField] private float activeScale = 1.15f;
     [SerializeField] private float stateDuration = 0.2f;
+
+    [Header("Статусы")]
+    [SerializeField] private Transform statusContainer;
+    [SerializeField] private GameObject statusIconPrefab;
+
+    private StatusHolder statusHolder;
+    private readonly Dictionary<ActiveEffect, GameObject> statusIcons = new Dictionary<ActiveEffect, GameObject>();
 
     public Combatant Combatant { get; private set; }
 
@@ -47,6 +55,16 @@ public class CombatCardView : MonoBehaviour
         entity = c.GetComponent<EntityController>();
         entity.OnHealthChanged += UpdateHealth;
         UpdateHealth(entity.GetHealth(), entity.GetMaxHealth());   // начальное значение
+
+        statusHolder = c.GetComponent<StatusHolder>();
+        if (statusHolder != null)
+        {
+            statusHolder.OnEffectAdded += AddStatusIcon;
+            statusHolder.OnEffectRemoved += RemoveStatusIcon;
+
+            foreach (ActiveEffect e in statusHolder.ActiveEffects)   // эффекты, наложенные до боя
+                AddStatusIcon(e);
+        }
     }
 
     private void UpdateHealth(int current, int max)
@@ -128,8 +146,31 @@ public class CombatCardView : MonoBehaviour
         return 1f + c3 * Mathf.Pow(x - 1f, 3f) + c1 * Mathf.Pow(x - 1f, 2f);
     }
 
+    private void AddStatusIcon(ActiveEffect effect)
+    {
+        if (effect.data.icon == null || statusIcons.ContainsKey(effect)) return;
+
+        GameObject icon = Instantiate(statusIconPrefab, statusContainer);
+        icon.GetComponent<Image>().sprite = effect.data.icon;
+        statusIcons[effect] = icon;
+    }
+
+    private void RemoveStatusIcon(ActiveEffect effect)
+    {
+        if (statusIcons.TryGetValue(effect, out GameObject icon))
+        {
+            Destroy(icon);
+            statusIcons.Remove(effect);
+        }
+    }
+
     private void OnDestroy()
     {
         if (entity != null) entity.OnHealthChanged -= UpdateHealth;
+        if (statusHolder != null)
+        {
+            statusHolder.OnEffectAdded -= AddStatusIcon;
+            statusHolder.OnEffectRemoved -= RemoveStatusIcon;
+        }
     }
 }

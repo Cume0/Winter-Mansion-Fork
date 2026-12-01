@@ -52,6 +52,7 @@ public class PlayerController : EntityController
         if (CombatManager.combatActive)
         {
             distance = Mathf.Min(distance, myTurn.remainingMovement);   // не дальше остатка
+            if (distance <= 0f) return;
             myTurn.UseMovement(distance);
         }
 
@@ -61,26 +62,8 @@ public class PlayerController : EntityController
 
     private bool CanMove()
     {
-        if (!CombatManager.combatActive) return true;
-        return myTurn != null && myTurn.hasMovement;
-    }
-
-    private void HandleMovement()
-    {
-        Vector2 input = move_action.ReadValue<Vector2>();
-        if (input == Vector2.zero) return;
-
-        float distance = input.magnitude * move_speed * Time.deltaTime;
-
-        if (CombatManager.combatActive)
-        {
-            Combatant c = CombatManager.currentCombatant;
-            distance = Mathf.Min(distance, c.remainingMovement); // не дальше остатка
-            c.UseMovement(distance);
-        }
-
-        Vector3 dir = new Vector3(input.x, 0f, input.y).normalized;
-        transform.Translate(dir * distance);
+        if (!CombatManager.combatActive) return true;   // вне боя ходим свободно
+        return myTurn != null && myTurn.CanMove;        // в бою только на своём ходу и если не запрещено
     }
 
     private void HandleTurnStarted(Combatant c)
