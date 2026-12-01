@@ -6,6 +6,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class DeathSequenceController : MonoBehaviour
 {
@@ -14,11 +15,22 @@ public class DeathSequenceController : MonoBehaviour
     [Header("Visual References")]
     [SerializeField] private Volume _globalVolume;
     [SerializeField] private CanvasGroup _blackFadeGroup;
+
     [SerializeField] private GameObject _gameOverRoot;
     [SerializeField] private CanvasGroup _gameOverCanvasGroup;
 
+    [Header("Delayed Buttons")]
+    [SerializeField] private CanvasGroup _buttonsCanvasGroup;
+
+    [SerializeField, Min(0f)]
+    private float _buttonsAppearDelay = 1f;
+
+    [SerializeField, Min(0f)]
+    private float _buttonsFadeDuration = 0.4f;
+
     [Header("Vignette Settings")]
-    [SerializeField, Min(0f)] private float _vignetteDuration = 2f;
+    [SerializeField, Min(0f)]
+    private float _vignetteDuration = 2f;
 
     [SerializeField, Range(0f, 1f)]
     private float _finalVignetteIntensity = 0.9f;
@@ -30,26 +42,22 @@ public class DeathSequenceController : MonoBehaviour
     private float _accelerationPower = 2f;
 
     [Header("Black Screen")]
-    [SerializeField, Min(0f)] private float _blackFadeDuration = 0.25f;
+    [SerializeField, Min(0f)]
+    private float _blackFadeDuration = 0.25f;
 
-    [Header("Game Over UI")]
-    [SerializeField, Min(0f)] private float _gameOverFadeDuration = 0.5f;
+    [Header("Game Over Animation")]
+    [SerializeField, Min(0f)]
+    private float _gameOverFadeDuration = 0.5f;
 
-    [Header("Audio")]
+    [Header("Heartbeat")]
     [SerializeField] private AudioSource _heartbeatSource;
     [SerializeField] private AudioClip _heartbeatClip;
 
     [SerializeField, Range(0f, 1f)]
-    private float _heartbeatMaxVolume = 0.9f;
+    private float _heartbeatMaxVolume = 0.95f;
 
-    [SerializeField] private float _heartbeatStartPitch = 0.9f;
-    [SerializeField] private float _heartbeatEndPitch = 1.4f;
-
-    [SerializeField, Range(0f, 1f)]
-    private float _ambienceVolumeAtEnd = 0.035f;
-
-    [SerializeField, Min(0f)]
-    private float _heartbeatFadeOutDuration = 0.25f;
+    [SerializeField]
+    private float _heartbeatPitch = 1.15f;
 
     [Header("Events")]
     [SerializeField] private UnityEvent _onDeathStarted;
@@ -60,12 +68,15 @@ public class DeathSequenceController : MonoBehaviour
     private float _initialVignetteSmoothness;
 
     private float _initialListenerVolume;
-    private float _heartbeatTargetVolume;
 
     private bool _deathSequenceStarted;
 
     public bool DeathSequenceStarted => _deathSequenceStarted;
 
+
+    // =========================================
+    // INITIALIZATION
+    // =========================================
 
     private void Awake()
     {
@@ -83,6 +94,7 @@ public class DeathSequenceController : MonoBehaviour
         Instance = this;
 
         FindSceneReferences();
+
         PrepareVignette();
         PrepareHeartbeat();
 
@@ -97,6 +109,13 @@ public class DeathSequenceController : MonoBehaviour
             _gameOverCanvasGroup.interactable = false;
             _gameOverCanvasGroup.blocksRaycasts = false;
         }
+
+        if (_buttonsCanvasGroup != null)
+        {
+            _buttonsCanvasGroup.alpha = 0f;
+            _buttonsCanvasGroup.interactable = false;
+            _buttonsCanvasGroup.blocksRaycasts = false;
+        }
     }
 
 
@@ -108,10 +127,6 @@ public class DeathSequenceController : MonoBehaviour
         }
     }
 
-
-    // =========================================
-    // INITIALIZATION
-    // =========================================
 
     private void FindSceneReferences()
     {
@@ -131,10 +146,25 @@ public class DeathSequenceController : MonoBehaviour
             }
         }
 
-        if (_gameOverRoot != null && _gameOverCanvasGroup == null)
+        if (_gameOverRoot != null)
         {
-            _gameOverCanvasGroup =
-                _gameOverRoot.GetComponent<CanvasGroup>();
+            if (_gameOverCanvasGroup == null)
+            {
+                _gameOverCanvasGroup =
+                    _gameOverRoot.GetComponent<CanvasGroup>();
+            }
+
+            if (_buttonsCanvasGroup == null)
+            {
+                Transform buttons =
+                    _gameOverRoot.transform.Find("Buttons");
+
+                if (buttons != null)
+                {
+                    _buttonsCanvasGroup =
+                        buttons.GetComponent<CanvasGroup>();
+                }
+            }
         }
 
         if (_heartbeatSource == null)
@@ -156,17 +186,13 @@ public class DeathSequenceController : MonoBehaviour
             return;
         }
 
-        // Получаем отдельную runtime-копию профиля.
-        // Исходный asset профиля не изменяется.
-
         VolumeProfile runtimeProfile = _globalVolume.profile;
 
         if (runtimeProfile == null ||
             !runtimeProfile.TryGet(out _vignette))
         {
             Debug.LogError(
-                "Death Sequence: Vignette is missing " +
-                "from the Global Volume profile.",
+                "Death Sequence: Vignette is missing.",
                 this
             );
 
@@ -183,7 +209,7 @@ public class DeathSequenceController : MonoBehaviour
         if (_heartbeatSource == null)
         {
             Debug.LogWarning(
-                "Death Sequence: Heartbeat AudioSource is not assigned.",
+                "Heartbeat AudioSource is not assigned.",
                 this
             );
 
@@ -194,9 +220,7 @@ public class DeathSequenceController : MonoBehaviour
         _heartbeatSource.loop = true;
         _heartbeatSource.spatialBlend = 0f;
 
-        // Сердцебиение не должно затихать вместе
-        // с AudioListener.volume.
-
+        // Сердцебиение не зависит от затухания AudioListener.
         _heartbeatSource.ignoreListenerVolume = true;
 
         if (_heartbeatClip != null)
@@ -205,7 +229,7 @@ public class DeathSequenceController : MonoBehaviour
         }
 
         _heartbeatSource.volume = 0f;
-        _heartbeatSource.pitch = _heartbeatStartPitch;
+        _heartbeatSource.pitch = _heartbeatPitch;
     }
 
 
@@ -224,15 +248,19 @@ public class DeathSequenceController : MonoBehaviour
 
         _onDeathStarted?.Invoke();
 
-        // Блокируем управление.
+        // Сначала блокируем музыкальную систему.
+        // Это предотвращает включение Exploration Music
+        // после завершения боя.
+
+        WinterMansionAudioManager.Instance?.BeginDeathAudio();
+
         if (InputModeController.Instance != null)
         {
             InputModeController.Instance.SetMode(InputMode.Locked);
         }
 
-        // Останавливаем игровой мир.
-        // Сама последовательность будет работать
-        // через Time.unscaledDeltaTime.
+        // Замораживаем игровой мир.
+        // Последовательность работает по unscaled-времени.
 
         Time.timeScale = 0f;
 
@@ -246,13 +274,11 @@ public class DeathSequenceController : MonoBehaviour
 
 
     // =========================================
-    // MAIN DEATH ROUTINE
+    // DEATH ROUTINE
     // =========================================
 
     private IEnumerator DeathRoutine()
     {
-        // Подготавливаем полноэкранное затемнение.
-
         if (_blackFadeGroup != null)
         {
             _blackFadeGroup.gameObject.SetActive(true);
@@ -264,11 +290,10 @@ public class DeathSequenceController : MonoBehaviour
             _blackFadeGroup.blocksRaycasts = true;
         }
 
+        // Сердцебиение сразу запускается на высокой громкости.
         StartHeartbeat();
 
         float elapsed = 0f;
-
-        // Первые секунды: Vignette + затухание мира + сердце.
 
         while (elapsed < _vignetteDuration)
         {
@@ -278,12 +303,10 @@ public class DeathSequenceController : MonoBehaviour
                 ? 1f
                 : Mathf.Clamp01(elapsed / _vignetteDuration);
 
-            // Ускоряем эффект ближе к концу.
             float acceleratedT = Mathf.Pow(t, _accelerationPower);
 
             UpdateVignette(acceleratedT);
             UpdateWorldAudio(acceleratedT);
-            UpdateHeartbeat(t);
 
             yield return null;
         }
@@ -292,19 +315,21 @@ public class DeathSequenceController : MonoBehaviour
         UpdateWorldAudio(1f);
         UpdateHeartbeat(1f);
 
-        // Теперь экран становится полностью чёрным.
+// Гарантируем полную тишину игрового мира.
+        AudioListener.volume = 0f;
 
+        // Гарантируем абсолютную тишину окружающего мира.
+        AudioListener.volume = 0f;
+
+        // Полностью закрываем экран.
         yield return FadeCanvasGroup(
             _blackFadeGroup,
             1f,
             _blackFadeDuration
         );
 
-        // Сердцебиение постепенно прекращается.
-
-        yield return FadeHeartbeatOut();
-
-        // Показываем Game Over UI поверх чёрного экрана.
+        // Сердцебиение НЕ останавливаем.
+        // Оно продолжает играть во время Game Over.
 
         ShowGameOverScreen();
     }
@@ -346,13 +371,19 @@ public class DeathSequenceController : MonoBehaviour
 
     private void UpdateWorldAudio(float progress)
     {
-        float targetVolume =
-            _initialListenerVolume * _ambienceVolumeAtEnd;
+        float smoothProgress = Mathf.SmoothStep(
+            0f,
+            1f,
+            progress
+        );
+
+        // В отличие от предыдущей версии,
+        // конечная громкость теперь строго равна нулю.
 
         AudioListener.volume = Mathf.Lerp(
             _initialListenerVolume,
-            targetVolume,
-            progress
+            0f,
+            smoothProgress
         );
     }
 
@@ -360,12 +391,18 @@ public class DeathSequenceController : MonoBehaviour
     // =========================================
     // HEARTBEAT
     // =========================================
+    private float _heartbeatTargetVolume;
 
     private void StartHeartbeat()
     {
         if (_heartbeatSource == null ||
             _heartbeatSource.clip == null)
         {
+            Debug.LogError(
+                "Heartbeat clip or AudioSource is missing!",
+                this
+            );
+
             return;
         }
 
@@ -382,12 +419,19 @@ public class DeathSequenceController : MonoBehaviour
             ? 0f
             : _heartbeatMaxVolume * masterVolume;
 
+        // Начинаем с полной тишины.
         _heartbeatSource.volume = 0f;
-        _heartbeatSource.pitch = _heartbeatStartPitch;
 
+        _heartbeatSource.pitch = 0.9f;
+
+        // Сердцебиение не зависит от общего затухания.
+        _heartbeatSource.ignoreListenerVolume = true;
+
+        _heartbeatSource.loop = true;
+
+        _heartbeatSource.Stop();
         _heartbeatSource.Play();
     }
-
 
     private void UpdateHeartbeat(float progress)
     {
@@ -397,61 +441,26 @@ public class DeathSequenceController : MonoBehaviour
             return;
         }
 
-        float volumeProgress = Mathf.SmoothStep(0f, 1f, progress);
+        float smoothProgress = Mathf.SmoothStep(
+            0f,
+            1f,
+            progress
+        );
 
+        // Сердцебиение постепенно становится громче.
         _heartbeatSource.volume = Mathf.Lerp(
             0f,
             _heartbeatTargetVolume,
-            volumeProgress
+            smoothProgress
         );
 
+        // Постепенно учащаем сердцебиение.
         _heartbeatSource.pitch = Mathf.Lerp(
-            _heartbeatStartPitch,
-            _heartbeatEndPitch,
-            progress
+            0.9f,
+            1.2f,
+            smoothProgress
         );
     }
-
-
-    private IEnumerator FadeHeartbeatOut()
-    {
-        if (_heartbeatSource == null ||
-            !_heartbeatSource.isPlaying)
-        {
-            yield break;
-        }
-
-        float startVolume = _heartbeatSource.volume;
-        float elapsed = 0f;
-
-        if (_heartbeatFadeOutDuration <= 0f)
-        {
-            _heartbeatSource.Stop();
-            yield break;
-        }
-
-        while (elapsed < _heartbeatFadeOutDuration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-
-            float t = Mathf.Clamp01(
-                elapsed / _heartbeatFadeOutDuration
-            );
-
-            _heartbeatSource.volume = Mathf.Lerp(
-                startVolume,
-                0f,
-                t
-            );
-
-            yield return null;
-        }
-
-        _heartbeatSource.Stop();
-        _heartbeatSource.volume = 0f;
-    }
-
-
     // =========================================
     // GAME OVER SCREEN
     // =========================================
@@ -462,7 +471,7 @@ public class DeathSequenceController : MonoBehaviour
             _gameOverCanvasGroup == null)
         {
             Debug.LogError(
-                "Death Sequence: Game Over UI is not assigned.",
+                "Game Over UI references are missing!",
                 this
             );
 
@@ -472,12 +481,20 @@ public class DeathSequenceController : MonoBehaviour
 
         _gameOverRoot.SetActive(true);
 
-        // Должен находиться над FadeOverlay.
+        // Game Over находится поверх FadeOverlay.
         _gameOverRoot.transform.SetAsLastSibling();
 
         _gameOverCanvasGroup.alpha = 0f;
         _gameOverCanvasGroup.interactable = false;
         _gameOverCanvasGroup.blocksRaycasts = false;
+
+        // Кнопки изначально полностью скрыты.
+        if (_buttonsCanvasGroup != null)
+        {
+            _buttonsCanvasGroup.alpha = 0f;
+            _buttonsCanvasGroup.interactable = false;
+            _buttonsCanvasGroup.blocksRaycasts = false;
+        }
 
         if (_blackFadeGroup != null)
         {
@@ -493,25 +510,40 @@ public class DeathSequenceController : MonoBehaviour
 
     private IEnumerator FadeInGameOverUI()
     {
+        // Сначала появляется GAME OVER.
         yield return FadeCanvasGroup(
             _gameOverCanvasGroup,
             1f,
             _gameOverFadeDuration
         );
 
-        if (_gameOverCanvasGroup != null)
+        // Даём игроку секунду увидеть надпись.
+        yield return new WaitForSecondsRealtime(
+            _buttonsAppearDelay
+        );
+
+        // Теперь появляются кнопки.
+        if (_buttonsCanvasGroup != null)
         {
-            _gameOverCanvasGroup.interactable = true;
-            _gameOverCanvasGroup.blocksRaycasts = true;
+            yield return FadeCanvasGroup(
+                _buttonsCanvasGroup,
+                1f,
+                _buttonsFadeDuration
+            );
+
+            _buttonsCanvasGroup.interactable = true;
+            _buttonsCanvasGroup.blocksRaycasts = true;
         }
 
-        // Выбираем первую кнопку для навигации.
-        if (EventSystem.current != null &&
-            _gameOverRoot != null)
+        _gameOverCanvasGroup.interactable = true;
+        _gameOverCanvasGroup.blocksRaycasts = true;
+
+        // Выделяем Restart для навигации.
+        if (EventSystem.current != null)
         {
-            UnityEngine.UI.Button firstButton =
-                _gameOverRoot.GetComponentInChildren
-                <UnityEngine.UI.Button>(true);
+            Button firstButton = _buttonsCanvasGroup != null
+                ? _buttonsCanvasGroup.GetComponentInChildren<Button>(true)
+                : null;
 
             EventSystem.current.SetSelectedGameObject(
                 firstButton != null
@@ -566,35 +598,20 @@ public class DeathSequenceController : MonoBehaviour
 
 
     // =========================================
-    // GAME OVER BUTTONS
+    // QUIT
     // =========================================
 
-    public void ReturnToMainMenu()
+    public void QuitGame()
     {
-        if (!_deathSequenceStarted)
-            return;
-
-        Debug.Log("Returning to Main Menu...");
+        if (_heartbeatSource != null)
+        {
+            _heartbeatSource.Stop();
+        }
 
         Time.timeScale = 1f;
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-
-        SceneManager.LoadScene(
-            SceneManager.GetActiveScene().buildIndex
-        );
-    }
-
-
-    public void QuitGame()
-    {
-        if (!_deathSequenceStarted)
-            return;
-
-        Debug.Log("Quitting game...");
-
-        Time.timeScale = 1f;
 
         Application.Quit();
 

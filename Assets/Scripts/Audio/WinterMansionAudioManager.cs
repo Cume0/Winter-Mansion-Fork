@@ -84,7 +84,9 @@ public class WinterMansionAudioManager : MonoBehaviour
     private bool _menuActive = true;
     private bool _puzzleActive;
     private bool _combatActive;
-
+    
+    //Чтобы проверяли когда умрет персонаж
+    private bool _deathAudioActive;
 
     // =========================================
     // MUSIC SOURCE WEIGHTS
@@ -222,6 +224,19 @@ public class WinterMansionAudioManager : MonoBehaviour
         RefreshMusic();
     }
 
+    public void BeginDeathAudio()
+    {
+        if (_deathAudioActive)
+            return;
+
+        _deathAudioActive = true;
+        
+        //Ne budet crossfada
+        StopCurrentFade();
+        
+        Debug.Log("DeathAudioStarted");
+    }
+
 
     private void HandleCombatStarted(
         IReadOnlyList<Combatant> combatants)
@@ -286,6 +301,9 @@ public class WinterMansionAudioManager : MonoBehaviour
 
     private void RefreshMusic()
     {
+        if (_deathAudioActive)
+            return;
+        
         WinterMansionMusicState state = GetDesiredMusicState();
 
         AudioClip targetClip = GetMusicClip(state);
@@ -566,7 +584,7 @@ public class WinterMansionAudioManager : MonoBehaviour
 
     public void PlaySfx(AudioClip clip, float volumeScale = 1f)
     {
-        if (clip == null || _sfxSource == null)
+        if (_deathAudioActive || clip == null || _sfxSource == null)
             return;
 
         if (_isMuted || _sfxVolume <= 0f)
@@ -632,10 +650,13 @@ public class WinterMansionAudioManager : MonoBehaviour
     {
         // AudioListener управляет общей громкостью
         // всей игры, включая источники вне меню.
+        if (!_deathAudioActive)
+        {
+            AudioListener.volume = _isMuted
+                ? 0f
+                : _masterVolume;
+        }
 
-        AudioListener.volume = _isMuted
-            ? 0f
-            : _masterVolume;
 
         if (_sfxSource != null)
             _sfxSource.volume = _sfxVolume;

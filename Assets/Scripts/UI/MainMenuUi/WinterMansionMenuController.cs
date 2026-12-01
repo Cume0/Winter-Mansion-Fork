@@ -336,7 +336,14 @@ public class WinterMansionMenuController : MonoBehaviour
 
     public void RestartGame()
     {
-        if (!_gameStarted || !_paused || _transitioning)
+        bool restartingAfterDeath =
+            DeathSequenceController.Instance != null &&
+            DeathSequenceController.Instance.DeathSequenceStarted;
+
+        if (_transitioning || !_gameStarted)
+            return;
+
+        if (!_paused && !restartingAfterDeath)
             return;
 
         StartCoroutine(ReloadCurrentScene(true));
