@@ -30,6 +30,8 @@ public class CombatCardView : MonoBehaviour
 
     [SerializeField] private Slider hpSlider;
     private EntityController entity;
+    
+    [SerializeField] private HealthBarAnimator healthBarAnimator;
 
     private void Awake()
     {
@@ -51,7 +53,16 @@ public class CombatCardView : MonoBehaviour
 
     private void UpdateHealth(int current, int max)
     {
-        hpSlider.value = current / (float)max;
+        if (healthBarAnimator != null)
+        {
+            healthBarAnimator.SetHealth(current, max);
+        }
+        else if (hpSlider != null)
+        {
+            hpSlider.value = max > 0
+                ? current / (float)max
+                : 0f;
+        }
     }
 
     public void PlayDrop(float delay)

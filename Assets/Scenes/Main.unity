@@ -11081,6 +11081,7 @@ GameObject:
   - component: {fileID: 1368485934}
   - component: {fileID: 1368485936}
   - component: {fileID: 1368485935}
+  - component: {fileID: 1368485938}
   m_Layer: 0
   m_Name: CombatUI
   m_TagString: Untagged
@@ -11150,6 +11151,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1368485933}
   m_CullTransparentMesh: 1
+--- !u!225 &1368485938
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1368485933}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1370941636
 GameObject:
   m_ObjectHideFlags: 0
@@ -12950,6 +12963,8 @@ GameObject:
   - component: {fileID: 1638548094}
   - component: {fileID: 1638548093}
   - component: {fileID: 1638548096}
+  - component: {fileID: 1638548097}
+  - component: {fileID: 1638548098}
   m_Layer: 0
   m_Name: Canvas
   m_TagString: Untagged
@@ -13064,6 +13079,35 @@ MonoBehaviour:
   actionIndicator: {fileID: 1818636211}
   movementSlider: {fileID: 1689471934}
   endTurnButton: {fileID: 1165143150}
+  exitAnimator: {fileID: 0}
+--- !u!114 &1638548097
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1638548091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61b422ed4768612418416c7159dd0c2f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatUIExitAnimator
+  cardExitDuration: 0.45
+  cardExitStagger: 0.07
+  canvasGroup: {fileID: 1638548098}
+  fadeDuration: 0.35
+--- !u!225 &1638548098
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1638548091}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1659937734
 GameObject:
   m_ObjectHideFlags: 0

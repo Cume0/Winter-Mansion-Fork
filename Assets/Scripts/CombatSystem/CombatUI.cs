@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
 
 public class CombatUI : MonoBehaviour
 {
@@ -14,6 +15,8 @@ public class CombatUI : MonoBehaviour
 
     private Combatant playerCombatant;
     private readonly List<CombatCardView> cards = new List<CombatCardView>();
+    
+    [SerializeField] private CombatUIExitAnimator exitAnimator;
 
     private void Start()
     {
@@ -42,6 +45,11 @@ public class CombatUI : MonoBehaviour
 
     private void HandleCombatStarted(IReadOnlyList<Combatant> order)
     {
+        if (exitAnimator != null)
+        {
+            exitAnimator.CancelExit();
+            exitAnimator.ResetVisuals();
+        }
         combatUI.SetActive(true);
         ClearCards();
 
@@ -57,8 +65,20 @@ public class CombatUI : MonoBehaviour
 
     private void HandleCombatEnded()
     {
-        ClearCards();
-        combatUI.SetActive(false);
+        if (exitAnimator != null)
+        {
+            exitAnimator.PlayExit(cards, () =>
+            {
+                ClearCards();
+                combatUI.SetActive(false);
+            });
+        }
+        else
+        {
+            // Fallback if the animator is not assigned.
+            ClearCards();
+            combatUI.SetActive(false);
+        }
     }
 
     private void HandleTurnStarted(Combatant c)
@@ -118,9 +138,30 @@ public class CombatUI : MonoBehaviour
     private void HandleCombatantRemoved(Combatant c)
     {
         CombatCardView card = cards.Find(x => x.Combatant == c);
+
         if (card != null)
         {
             cards.Remove(card);
+            StartCoroutine(RemoveCardWithAnimation(card));
+        }
+    }
+
+
+    private IEnumerator RemoveCardWithAnimation(CombatCardView card)
+    {
+        if (card == null)
+            yield break;
+
+        CombatCardExitAnimator exitAnimator =
+            card.GetComponent<CombatCardExitAnimator>();
+
+        if (exitAnimator != null)
+        {
+            yield return exitAnimator.PlayExit(0f, 0.35f);
+        }
+
+        if (card != null)
+        {
             Destroy(card.transform.parent.gameObject);
         }
     }
