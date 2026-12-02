@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -16,6 +15,12 @@ public class CombatUIExitAnimator : MonoBehaviour
 
     private Coroutine exitCoroutine;
 
+    // Отслеживаем все анимации карточек.
+    private readonly List<Coroutine> cardExitCoroutines =
+        new List<Coroutine>();
+
+    private readonly List<CombatCardExitAnimator> activeCardAnimators =
+        new List<CombatCardExitAnimator>();
 
     private void Awake()
     {
@@ -31,7 +36,6 @@ public class CombatUIExitAnimator : MonoBehaviour
         }
     }
 
-
     public void PlayExit(
         List<CombatCardView> cards,
         Action onComplete)
@@ -42,7 +46,6 @@ public class CombatUIExitAnimator : MonoBehaviour
             ExitRoutine(cards, onComplete)
         );
     }
-
 
     private IEnumerator ExitRoutine(
         List<CombatCardView> cards,
@@ -69,17 +72,21 @@ public class CombatUIExitAnimator : MonoBehaviour
             if (cardAnimator == null)
                 continue;
 
-            StartCoroutine(
+            // Запускаем и сохраняем корутину карточки.
+            Coroutine cardCoroutine = StartCoroutine(
                 cardAnimator.PlayExit(
                     validCards * cardExitStagger,
                     cardExitDuration
                 )
             );
 
+            cardExitCoroutines.Add(cardCoroutine);
+            activeCardAnimators.Add(cardAnimator);
+
             validCards++;
         }
 
-        // Wait until the last card finishes its animation.
+        // Рассчитываем длительность выхода всех карточек.
         float cardsDuration = validCards > 0
             ? cardExitDuration +
               (validCards - 1) * cardExitStagger
@@ -92,7 +99,11 @@ public class CombatUIExitAnimator : MonoBehaviour
             );
         }
 
-        // Fade the remaining Combat UI.
+        // Все анимации карточек завершены.
+        cardExitCoroutines.Clear();
+        activeCardAnimators.Clear();
+
+        // Плавно скрываем оставшуюся часть Combat UI.
         if (canvasGroup != null)
         {
             float startAlpha = canvasGroup.alpha;
@@ -133,19 +144,35 @@ public class CombatUIExitAnimator : MonoBehaviour
         onComplete?.Invoke();
     }
 
-
     public void CancelExit()
     {
+        // Останавливаем основную корутину.
         if (exitCoroutine != null)
         {
             StopCoroutine(exitCoroutine);
             exitCoroutine = null;
         }
 
-        // Also reset the visual state if a new fight starts.
+        // Останавливаем все анимации карточек.
+        foreach (Coroutine routine in cardExitCoroutines)
+        {
+            if (routine != null)
+                StopCoroutine(routine);
+        }
+
+        cardExitCoroutines.Clear();
+
+        // Возвращаем карточки в исходное состояние.
+        foreach (CombatCardExitAnimator animator in activeCardAnimators)
+        {
+            if (animator != null)
+                animator.ResetExit();
+        }
+
+        activeCardAnimators.Clear();
+
         ResetVisuals();
     }
-
 
     public void ResetVisuals()
     {

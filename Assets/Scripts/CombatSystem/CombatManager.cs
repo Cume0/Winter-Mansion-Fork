@@ -179,16 +179,55 @@ public class CombatManager : MonoBehaviour
 
     public void EndCombat()
     {
-        foreach (Combatant c in combatants) Destroy(c);
-        foreach (Combatant c in pendingCombatants) Destroy(c);
+        if (!combatActive)
+            return;
 
+        // Сохраняем всех участников до очистки списков.
+        List<Combatant> allCombatants =
+            new List<Combatant>(combatants);
+
+        allCombatants.AddRange(pendingCombatants);
+
+        // Завершаем текущий ход.
+        if (currentCombatant != null)
+        {
+            OnTurnEnded?.Invoke(currentCombatant);
+        }
+
+        // Очищаем списки участников.
         combatants.Clear();
         pendingCombatants.Clear();
+
+        // Завершаем состояние боя.
         combatActive = false;
+        currentCombatant = null;
 
         currentTurnIndex = 0;
         round = 1;
 
+        // Обрабатываем всех участников.
+        foreach (Combatant c in allCombatants)
+        {
+            if (c == null)
+                continue;
+
+            // Живых врагов возвращаем к патрулированию.
+            if (!c.isPlayer && c.isAlive)
+            {
+                EnemyController enemy =
+                    c.GetComponent<EnemyController>();
+
+                if (enemy != null)
+                {
+                    enemy.SwitchState(new PatrolState(enemy));
+                }
+            }
+
+            // Удаляем боевой компонент.
+            Destroy(c);
+        }
+
+        // Сообщаем остальным системам об окончании боя.
         OnCombatEnded?.Invoke();
     }
 

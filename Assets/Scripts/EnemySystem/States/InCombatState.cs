@@ -29,8 +29,15 @@ public class InCombatState : IEnemyState
 
     public void Exit()
     {
-        CombatManager.Instance.OnTurnStarted -= HandleTurnStarted;
-        CombatManager.Instance.OnTurnEnded -= HandleTurnEnded;
+        if (CombatManager.Instance != null)
+        {
+            CombatManager.Instance.OnTurnStarted -= HandleTurnStarted;
+            CombatManager.Instance.OnTurnEnded -= HandleTurnEnded;
+        }
+
+        // Враг больше не находится в боевом состоянии.
+        isMyTurn = false;
+        turnEnding = false;
     }
 
     // ---------- ЛОГИКА ХОДА (каждый кадр, пока ход мой) ----------
