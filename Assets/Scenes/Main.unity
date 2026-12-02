@@ -10181,7 +10181,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 407cb927f1cc6b24c9344bbf6a6fe6e8, type: 3}
+  m_Resource: {fileID: 8300000, guid: a508ab36a490d5d4abc1fe9ebd37cbd6, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -13113,7 +13113,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClockInteractable
   prompt: Open clock
   clockPuzzle: {fileID: 1242422730}
-  _cameraTransition: {fileID: 0}
+  _cameraTransition: {fileID: 330585548}
 --- !u!65 &1659937737
 BoxCollider:
   m_ObjectHideFlags: 0
