@@ -78,7 +78,10 @@ public class WinterMansionMenuController : MonoBehaviour
 
     private InputMode _savedInputMode = InputMode.Explore;
 
-    private bool _gameStarted;
+    
+    [Header("Options")]
+    [Tooltip("False on main menu and true on the scene")]
+    [SerializeField] private bool _gameStarted;
     private bool _paused;
     private bool _transitioning;
 
@@ -117,10 +120,11 @@ public class WinterMansionMenuController : MonoBehaviour
         _menuGroup.blocksRaycasts = true;
 
 
-        // Если сцена перезапущена кнопкой Restart,
+        // Если сцена перезапущена кнопкой Restart
+        // или это игровая сцена (_gameStarted = true в инспекторе),
         // пропускаем стартовое меню.
 
-        if (_restartIntoGameplay)
+        if (_restartIntoGameplay || _gameStarted)
         {
             _restartIntoGameplay = false;
 
@@ -324,6 +328,8 @@ public class WinterMansionMenuController : MonoBehaviour
 
 
         // Возвращаем меню в активное состояние.
+
+        _menuRoot.SetActive(true);
 
         _menuGroup.alpha = 0f;
         _menuGroup.interactable = false;
