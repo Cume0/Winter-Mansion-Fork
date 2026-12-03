@@ -6,8 +6,8 @@ using UnityEngine.Events;
 public class StairFallSequence : MonoBehaviour
 {
     [SerializeField] private TMP_Text screamText;      // 3D TextMeshPro за лестницей
-    [SerializeField] private CanvasGroup fadeGroup;    // FadeOverlay (затемнение)
-    [SerializeField] private float screamFadeIn = 0.3f;
+    [SerializeField] private CanvasGroup fadeGroup;    // FadeOverlay
+    [SerializeField] private float charsPerSecond = 25f;  // скорость печати крика
     [SerializeField] private float shakeAmount = 0.15f;
     [SerializeField] private float dialogueTime = 3f;
     [SerializeField] private float fadeOutTime = 1.5f;
@@ -18,20 +18,28 @@ public class StairFallSequence : MonoBehaviour
     private Vector3 textStartPos;
     private bool shaking;
 
+    void Awake()
+    {
+        // прячем крик при старте игры
+        Color c = screamText.color;
+        c.a = 1f;
+        screamText.color = c;
+        screamText.maxVisibleCharacters = 0;
+        textStartPos = screamText.transform.localPosition;
+    }
+
     public void Play() { StartCoroutine(Routine()); }
 
     IEnumerator Routine()
     {
-        textStartPos = screamText.transform.localPosition;
-
-        // крик появляется и дрожит
+        // крик печатается и дрожит
         shaking = true;
         StartCoroutine(Shake());
-        yield return FadeText(0f, 1f, screamFadeIn);
+        yield return TypeScream();
 
         // диалог поверх
         onShowDialogue.Invoke();
-        yield return new WaitForSeconds(dialogueTime); // потом замени на конец диалога
+        yield return new WaitForSeconds(dialogueTime);
 
         // затемнение
         yield return FadeCanvas(fadeGroup, 0f, 1f, fadeOutTime);
@@ -39,19 +47,19 @@ public class StairFallSequence : MonoBehaviour
         onFinished.Invoke();
     }
 
-    IEnumerator FadeText(float a, float b, float t)
+    IEnumerator TypeScream()
     {
-        float e = 0;
-        Color c = screamText.color;
-        while (e < t)
+        screamText.ForceMeshUpdate();
+        int total = screamText.textInfo.characterCount;
+        float shown = 0f;
+
+        while (shown < total)
         {
-            e += Time.deltaTime;
-            c.a = Mathf.Lerp(a, b, e / t);
-            screamText.color = c;
+            shown += charsPerSecond * Time.deltaTime;
+            screamText.maxVisibleCharacters = Mathf.FloorToInt(shown);
             yield return null;
         }
-        c.a = b;
-        screamText.color = c;
+        screamText.maxVisibleCharacters = int.MaxValue;
     }
 
     IEnumerator FadeCanvas(CanvasGroup g, float a, float b, float t)

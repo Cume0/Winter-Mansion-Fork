@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &2833262968547353106
+--- !u!1 &1102926069695439634
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2511703141257562279}
-  - component: {fileID: 2501240480414604928}
-  - component: {fileID: 303565716089810360}
+  - component: {fileID: 6588472940764381513}
+  - component: {fileID: 158112810773870564}
+  - component: {fileID: 3203904184924279727}
   m_Layer: 0
   m_Name: Text
   m_TagString: Untagged
@@ -18,40 +18,40 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!224 &2511703141257562279
+--- !u!224 &6588472940764381513
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2833262968547353106}
+  m_GameObject: {fileID: 1102926069695439634}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6426494137268613052}
+  m_Father: {fileID: 4251544484012921338}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &2501240480414604928
+--- !u!222 &158112810773870564
 CanvasRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2833262968547353106}
+  m_GameObject: {fileID: 1102926069695439634}
   m_CullTransparentMesh: 1
---- !u!114 &303565716089810360
+--- !u!114 &3203904184924279727
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2833262968547353106}
+  m_GameObject: {fileID: 1102926069695439634}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Sample text
+  m_text: "\u0422\u044B \u0447\u0435\u0433\u043E \u0432\u0432\u0435\u0440\u0445 \u043B\u0435\u0437\u0435\u0448\u044C?"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -92,8 +92,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 60
+  m_fontSizeBase: 60
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -137,7 +137,7 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &7973911882824747945
+--- !u!1 &7319544588073086145
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -145,11 +145,12 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6426494137268613052}
-  - component: {fileID: 5565844024092252139}
-  - component: {fileID: 4161492480973714583}
-  - component: {fileID: 4915310814213416646}
-  - component: {fileID: 2023453066335875534}
+  - component: {fileID: 4251544484012921338}
+  - component: {fileID: 8715869780987120152}
+  - component: {fileID: 2583471116782785418}
+  - component: {fileID: 2634947070262600870}
+  - component: {fileID: 3311300725908984256}
+  - component: {fileID: 8485765387259274467}
   m_Layer: 0
   m_Name: DialogueBubbleStair
   m_TagString: Untagged
@@ -157,53 +158,53 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!224 &6426494137268613052
+--- !u!224 &4251544484012921338
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7973911882824747945}
+  m_GameObject: {fileID: 7319544588073086145}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2511703141257562279}
+  - {fileID: 6588472940764381513}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 60}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -546, y: -215}
+  m_SizeDelta: {x: 800, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!225 &5565844024092252139
+--- !u!225 &8715869780987120152
 CanvasGroup:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7973911882824747945}
+  m_GameObject: {fileID: 7319544588073086145}
   m_Enabled: 1
   m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
---- !u!222 &4161492480973714583
+--- !u!222 &2583471116782785418
 CanvasRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7973911882824747945}
+  m_GameObject: {fileID: 7319544588073086145}
   m_CullTransparentMesh: 1
---- !u!114 &4915310814213416646
+--- !u!114 &2634947070262600870
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7973911882824747945}
+  m_GameObject: {fileID: 7319544588073086145}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -227,23 +228,49 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &2023453066335875534
+--- !u!114 &3311300725908984256
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7973911882824747945}
+  m_GameObject: {fileID: 7319544588073086145}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8ac82eb3c50044fd5a0f09dd83ae5c4c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueBubble
-  label: {fileID: 303565716089810360}
+  label: {fileID: 3203904184924279727}
+  background: {fileID: 0}
+  npcStyle:
+    backgroundColor: {r: 1, g: 1, b: 1, a: 0.95}
+    textColor: {r: 0, g: 0, b: 0, a: 1}
+    horizontalOffset: -50
+  playerStyle:
+    backgroundColor: {r: 0.78, g: 0.9, b: 1, a: 0.95}
+    textColor: {r: 0, g: 0, b: 0, a: 1}
+    horizontalOffset: 50
   minWidth: 80
-  maxWidth: 360
-  padding: {x: 20, y: 14}
+  maxWidth: 800
+  padding: {x: 40, y: 25}
   appearDuration: 0.15
   fadeOutDuration: 0.35
   riseSharpness: 14
   spawnDropDistance: 30
+--- !u!114 &8485765387259274467
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7319544588073086145}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 758fc64bf5f603543941dcfe6a6b9f87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SimpleDialogue
+  bubblePrefab: {fileID: 2023453066335875534, guid: 593d4074e7bfe4282b1d693ebb33d877, type: 3}
+  canvasRoot: {fileID: 0}
+  position: {x: 960, y: 200}
+  charsPerSecond: 30
+  showTime: 2.5
