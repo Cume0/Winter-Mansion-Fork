@@ -1,6 +1,8 @@
 
+using System;
 using System.Collections;
 using TMPro;
+using UI.MainMenuUi;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -61,12 +63,10 @@ public class WinterMansionMenuController : MonoBehaviour
     // =========================================
 
     [Header("Transition")]
-
+    [SerializeField] private Blackout _blackout;
     [SerializeField] private ScreenFade _screenFade;
-
-    [SerializeField, Min(0f)]
-    private float _fadeDuration = 0.35f;
-
+    [SerializeField] private float _fadeDuration = 0.35f;
+    
     // =========================================
     // GAME STATE
     // =========================================
@@ -78,7 +78,10 @@ public class WinterMansionMenuController : MonoBehaviour
 
     private InputMode _savedInputMode = InputMode.Explore;
 
-    private bool _gameStarted;
+    
+    [Header("Options")]
+    [Tooltip("False on main menu and true on the scene")]
+    [SerializeField] private bool _gameStarted;
     private bool _paused;
     private bool _transitioning;
 
@@ -111,19 +114,17 @@ public class WinterMansionMenuController : MonoBehaviour
         _savedCursorLock = Cursor.lockState;
         _savedCursorVisible = Cursor.visible;
         _savedTimeScale = Time.timeScale;
-
-        _menuRoot.SetActive(true);
-        _menuRoot.transform.SetAsLastSibling();
-
+        
         _menuGroup.alpha = 1f;
         _menuGroup.interactable = true;
         _menuGroup.blocksRaycasts = true;
 
 
-        // Если сцена перезапущена кнопкой Restart,
+        // Если сцена перезапущена кнопкой Restart
+        // или это игровая сцена (_gameStarted = true в инспекторе),
         // пропускаем стартовое меню.
 
-        if (_restartIntoGameplay)
+        if (_restartIntoGameplay || _gameStarted)
         {
             _restartIntoGameplay = false;
 
@@ -239,12 +240,39 @@ public class WinterMansionMenuController : MonoBehaviour
     // TITLE MENU
     // =========================================
 
+    public IEnumerator NewGameStart()
+    {
+        _transitioning = true;
+
+        var op = SceneManager.LoadSceneAsync(1);
+        
+        var coroutine1 = StartCoroutine(WaitLoad(op));
+        var coroutine2 = StartCoroutine(_blackout.FadeIn());
+
+        op!.allowSceneActivation = false;
+        
+        Debug.Log("Loading New Scene");
+        
+        yield return coroutine1;
+        yield return coroutine2;
+        
+        op!.allowSceneActivation = true;
+        _transitioning = false;
+
+        yield return op;
+    }
+
+    private IEnumerator WaitLoad(AsyncOperation op)
+    {
+        while (op.progress < 0.9f)
+        {
+            yield return null;
+        }
+    }
+    
     public void NewGame()
     {
-        if (_gameStarted || _transitioning)
-            return;
-
-        StartCoroutine(EnterGameplay());
+        StartCoroutine(NewGameStart());
     }
 
 
@@ -302,7 +330,6 @@ public class WinterMansionMenuController : MonoBehaviour
         // Возвращаем меню в активное состояние.
 
         _menuRoot.SetActive(true);
-        _menuRoot.transform.SetAsLastSibling();
 
         _menuGroup.alpha = 0f;
         _menuGroup.interactable = false;
@@ -634,14 +661,15 @@ public class WinterMansionMenuController : MonoBehaviour
     // GAMEPLAY TRANSITIONS
     // =========================================
 
-    private IEnumerator EnterGameplay()
+    [Obsolete("No use this")]
+    private void EnterGameplay()
     {
         _transitioning = true;
 
 
         // Плавно скрываем меню.
 
-        yield return FadeTo(0f);
+       
 
 
         _menuRoot.SetActive(false);
@@ -649,9 +677,7 @@ public class WinterMansionMenuController : MonoBehaviour
 
         // Запускаем игровое время.
 
-        _savedTimeScale = 1f;
-
-        Time.timeScale = 1f;
+        
 
 
         // Возвращаем управление игроку.
@@ -669,8 +695,6 @@ public class WinterMansionMenuController : MonoBehaviour
 
         // Переключаем музыку на исследование.
 
-        WinterMansionAudioManager.Instance?.SetMenuActive(false);
-
 
         _transitioning = false;
     }
@@ -681,7 +705,7 @@ public class WinterMansionMenuController : MonoBehaviour
         _transitioning = true;
 
 
-        yield return FadeTo(0f);
+        yield return FadeTo(0f, _fadeDuration);
 
 
         _menuRoot.SetActive(false);
@@ -786,7 +810,7 @@ public class WinterMansionMenuController : MonoBehaviour
         _menuGroup.blocksRaycasts = false;
 
 
-        yield return FadeTo(target);
+        yield return FadeTo(target, _fadeDuration);
 
 
         _menuGroup.interactable = true;
@@ -807,12 +831,12 @@ public class WinterMansionMenuController : MonoBehaviour
     }
 
 
-    private IEnumerator FadeTo(float targetAlpha)
+    private IEnumerator FadeTo(float targetAlpha, float fadeDuration)
     {
         float start = _menuGroup.alpha;
 
 
-        if (_fadeDuration <= 0f)
+        if (fadeDuration <= 0f)
         {
             _menuGroup.alpha = targetAlpha;
             yield break;
@@ -822,13 +846,13 @@ public class WinterMansionMenuController : MonoBehaviour
         float elapsed = 0f;
 
 
-        while (elapsed < _fadeDuration)
+        while (elapsed < fadeDuration)
         {
             elapsed += Time.unscaledDeltaTime;
 
 
             float t = Mathf.Clamp01(
-                elapsed / _fadeDuration
+                elapsed / fadeDuration
             );
 
 
