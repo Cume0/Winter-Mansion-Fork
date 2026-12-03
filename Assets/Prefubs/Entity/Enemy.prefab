@@ -89,7 +89,6 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!136 &7687927859024147792
 CapsuleCollider:
@@ -125,6 +124,8 @@ GameObject:
   - component: {fileID: 5129824106091714523}
   - component: {fileID: 3425741890367503134}
   - component: {fileID: 7153739239508781735}
+  - component: {fileID: 5549302176738257588}
+  - component: {fileID: 2467205741815803318}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -170,6 +171,10 @@ MonoBehaviour:
   player: {fileID: 1104627234635596561, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
   attackRange: 2
   patrolPoints: {fileID: 0}
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 51
+  eyeHeight: 0.5
 --- !u!114 &7153739239508781735
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -182,3 +187,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0075c0be41345214d895c8d10480eeda, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatusHolder
+  activeEffects: []
+--- !u!195 &5549302176738257588
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7360945077083556103}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.5
+  m_Speed: 3.5
+  m_Acceleration: 20
+  avoidancePriority: 50
+  m_AngularSpeed: 360
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 2
+  m_BaseOffset: 1
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 2
+--- !u!114 &2467205741815803318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7360945077083556103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6894f6db45e74a4b86b399bfa1ea92f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyMover
+  sampleRadius: 2
+  arriveThreshold: 0.05
+  stuckTimeout: 0.5

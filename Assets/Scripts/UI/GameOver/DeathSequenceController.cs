@@ -717,6 +717,73 @@ public class DeathSequenceController : MonoBehaviour
         }
     }
     // =========================================
+    // RESTART
+    // =========================================
+
+    /// <summary>
+    /// true сразу после рестарта сцены кнопкой Game Over.
+    /// Другие системы (например, катсцена Level_2) могут прочитать
+    /// и сбросить флаг, чтобы не показывать вступление повторно.
+    /// </summary>
+    public static bool RestartedAfterDeath { get; set; }
+
+    private bool _restarting;
+
+    public void RestartGame()
+    {
+        if (!_deathSequenceStarted || _restarting)
+            return;
+
+        _restarting = true;
+
+        if (_buttonsCanvasGroup != null)
+        {
+            _buttonsCanvasGroup.interactable = false;
+            _buttonsCanvasGroup.blocksRaycasts = false;
+        }
+
+        if (_heartbeatSource != null)
+        {
+            _heartbeatSource.Stop();
+        }
+
+        // AudioListener.volume глобальный и переживает загрузку сцены,
+        // поэтому возвращаем громкость, иначе после рестарта будет тишина.
+        AudioListener.volume = _initialListenerVolume;
+
+        Time.timeScale = 1f;
+
+        if (InputModeController.Instance != null)
+        {
+            InputModeController.Instance.SetMode(InputMode.Explore);
+        }
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        RestartedAfterDeath = true;
+
+        Scene scene = SceneManager.GetActiveScene();
+
+        // buildIndex = -1, если сцена не добавлена в Build Settings.
+        if (scene.buildIndex >= 0)
+        {
+            SceneManager.LoadScene(scene.buildIndex);
+        }
+        else
+        {
+            Debug.LogError(
+                $"Death Sequence: scene '{scene.name}' is not in Build Settings — restart is impossible. " +
+                "Add it via File → Build Settings → Add Open Scenes.",
+                this
+            );
+
+            _restarting = false;
+        }
+    }
+
+
+    // =========================================
     // QUIT
     // =========================================
 

@@ -12,8 +12,38 @@ public class EnemyController : EntityController
     // PATROL STATE VARIABLES
     [SerializeField] public GameObject patrolPoints;
 
+    // LINE OF SIGHT
+    [Tooltip("Слои, которые закрывают обзор/атаку (стены, мебель). Игрока и врагов сюда НЕ включать.")]
+    [SerializeField] private LayerMask obstacleMask = ~0;
+    [Tooltip("Высота луча видимости относительно pivot врага и игрока.")]
+    [SerializeField] private float eyeHeight = 0.5f;
+
 
     private IEnemyState currentState;
+
+    public EnemyMover Mover { get; private set; }
+
+    private void Awake()
+    {
+        Mover = GetComponent<EnemyMover>();
+
+        if (Mover == null)
+            Debug.LogError($"{name}: EnemyMover (+ NavMeshAgent) is missing — enemy cannot move.", this);
+    }
+
+    /// <summary>Нет ли препятствия между врагом и целью.</summary>
+    public bool HasLineOfSight(Transform target)
+    {
+        Vector3 from = transform.position + Vector3.up * eyeHeight;
+        Vector3 to = target.position + Vector3.up * eyeHeight;
+
+        if (!Physics.Linecast(from, to, out RaycastHit hit, obstacleMask, QueryTriggerInteraction.Ignore))
+            return true;
+
+        // Луч упёрся в саму цель или в нас самих — обзор свободен.
+        Transform h = hit.collider.transform;
+        return h.IsChildOf(target) || h.IsChildOf(transform);
+    }
 
     private void Start()
     {
