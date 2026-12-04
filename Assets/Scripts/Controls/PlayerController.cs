@@ -53,11 +53,23 @@ public class PlayerController : EntityController
         {
             distance = Mathf.Min(distance, myTurn.remainingMovement);   // не дальше остатка
             if (distance <= 0f) return;
-            myTurn.UseMovement(distance);
         }
 
         Vector3 dir = new Vector3(moveInput.x, 0f, moveInput.y).normalized;
-        rb.MovePosition(rb.position + dir * distance);
+
+        // Не даём выйти за пределы карты (границы NavMesh).
+        Vector3 target = NavMeshBounds.ClampMove(rb.position, rb.position + dir * distance);
+
+        if (CombatManager.combatActive)
+        {
+            // Списываем реально пройденное (у края карты — меньше).
+            Vector3 moved = target - rb.position;
+            moved.y = 0f;
+            if (moved.sqrMagnitude > 0f)
+                myTurn.UseMovement(moved.magnitude);
+        }
+
+        rb.MovePosition(target);
     }
 
     private bool CanMove()
