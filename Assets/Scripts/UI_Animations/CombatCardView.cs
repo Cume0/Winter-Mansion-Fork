@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 public class CombatCardView : MonoBehaviour
 {
-    [SerializeField] private Image background;
+    [SerializeField] private RawImage background;
     [SerializeField] private CanvasGroup group;
     [SerializeField] private Color playerColor = new Color(0.2f, 0.2f, 0.8f);
     [SerializeField] private Color enemyColor = new Color(0.65f, 0.1f, 0.1f);

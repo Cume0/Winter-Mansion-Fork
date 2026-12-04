@@ -596,7 +596,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5703690967561567342}
   - component: {fileID: 1982901982811893880}
-  - component: {fileID: 475693117784781807}
+  - component: {fileID: 8237072858767237990}
   - component: {fileID: 8459015933030330504}
   - component: {fileID: 858520196876451467}
   - component: {fileID: 5408723700903361264}
@@ -622,7 +622,6 @@ RectTransform:
   m_Children:
   - {fileID: 8301800913605970820}
   - {fileID: 6367275264546166021}
-  - {fileID: 9123519327617146950}
   m_Father: {fileID: 6403226811387517718}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -638,7 +637,7 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6754557283623238732}
   m_CullTransparentMesh: 1
---- !u!114 &475693117784781807
+--- !u!114 &8237072858767237990
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -647,9 +646,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 6754557283623238732}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
@@ -658,16 +657,13 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_Texture: {fileID: 0}
+  m_UVRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
 --- !u!225 &8459015933030330504
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -692,7 +688,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85153bf17bac65344936e6ca46332155, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatCardView
-  background: {fileID: 475693117784781807}
+  background: {fileID: 8237072858767237990}
   group: {fileID: 8459015933030330504}
   playerColor: {r: 0.2, g: 0.2, b: 0.8, a: 1}
   enemyColor: {r: 0.65, g: 0.1, b: 0.1, a: 1}
@@ -702,7 +698,7 @@ MonoBehaviour:
   activeOffsetY: -40
   activeScale: 1.15
   stateDuration: 0.2
-  statusContainer: {fileID: 9123519327617146950}
+  statusContainer: {fileID: 0}
   statusIconPrefab: {fileID: 7818032990344063609, guid: 34fa3e9d9d393464ab187f935feeae8e, type: 3}
   hpSlider: {fileID: 8924240200540019467}
   healthBarAnimator: {fileID: 5408723700903361264}

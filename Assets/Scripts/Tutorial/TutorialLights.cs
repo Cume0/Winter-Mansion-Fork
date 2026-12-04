@@ -41,6 +41,7 @@ public class TutorialLights : MonoBehaviour
         if (_isOff) return;
 
         Capture();
+        StopAllCoroutines();   // мог идти FadeOn
         _isOff = true;
 
         foreach (Light l in _lights)
