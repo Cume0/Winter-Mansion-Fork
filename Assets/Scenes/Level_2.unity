@@ -10723,6 +10723,11 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 116
   m_CollisionDetection: 1
+--- !u!1 &1110431189 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7360945077083556103, guid: adc495dd2a3cb7e4191f931a1cdbde1d, type: 3}
+  m_PrefabInstance: {fileID: 1686550841}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1112397376
 GameObject:
   m_ObjectHideFlags: 0
@@ -14412,13 +14417,37 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7360945077083556103, guid: adc495dd2a3cb7e4191f931a1cdbde1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1686550847}
   m_SourcePrefab: {fileID: 100100000, guid: adc495dd2a3cb7e4191f931a1cdbde1d, type: 3}
 --- !u!4 &1686550842 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5129824106091714523, guid: adc495dd2a3cb7e4191f931a1cdbde1d, type: 3}
   m_PrefabInstance: {fileID: 1686550841}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1686550847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1110431189}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01579b3e4da080a49982e47867a756c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyStandUp
+  _startsLying: 1
+  _standUpDuration: 1
+  _faceTargetOnStand: 1
+  onStandUpStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  onStandUpFinished:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1692114150
 GameObject:
   m_ObjectHideFlags: 0

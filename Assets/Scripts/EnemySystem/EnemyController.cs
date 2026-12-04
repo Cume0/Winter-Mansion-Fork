@@ -23,9 +23,13 @@ public class EnemyController : EntityController
 
     public EnemyMover Mover { get; private set; }
 
+    // Необязательный: есть только у лежащих врагов.
+    public EnemyStandUp StandUp { get; private set; }
+
     private void Awake()
     {
         Mover = GetComponent<EnemyMover>();
+        StandUp = GetComponent<EnemyStandUp>();
 
         if (Mover == null)
             Debug.LogError($"{name}: EnemyMover (+ NavMeshAgent) is missing — enemy cannot move.", this);

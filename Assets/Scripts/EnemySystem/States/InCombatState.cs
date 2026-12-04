@@ -55,6 +55,14 @@ public class InCombatState : IEnemyState
     {
         if (!isMyTurn || turnEnding) return;
 
+        // Лежащий враг тратит первый ход на то, чтобы встать.
+        if (enemy.StandUp != null && enemy.StandUp.IsLying)
+        {
+            turnEnding = true;
+            enemy.StartCoroutine(StandUpThenEndTurn());
+            return;
+        }
+
         // Пока идём — списываем пройденные метры и ждём конца пути.
         if (isMoving)
         {
@@ -168,6 +176,17 @@ public class InCombatState : IEnemyState
         turnEnding = true;
         enemy.StartCoroutine(EndTurnAfterDelay());
         
+    }
+
+    private IEnumerator StandUpThenEndTurn()
+    {
+        yield return enemy.StandUp.StandUp(player);
+
+        // за время подъёма ход мог закончиться по другой причине (смерть, конец боя)
+        if (isMyTurn && CombatManager.combatActive)
+        {
+            CombatManager.Instance.EndTurn();
+        }
     }
 
     private IEnumerator EndTurnAfterDelay()
