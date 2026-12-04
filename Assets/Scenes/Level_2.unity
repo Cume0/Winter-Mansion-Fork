@@ -306,7 +306,6 @@ GameObject:
   m_Component:
   - component: {fileID: 18728431}
   - component: {fileID: 18728435}
-  - component: {fileID: 18728434}
   - component: {fileID: 18728433}
   - component: {fileID: 18728432}
   m_Layer: 0
@@ -334,7 +333,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -350}
+  m_AnchoredPosition: {x: 0, y: 351}
   m_SizeDelta: {x: 0, y: -700}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &18728432
@@ -364,36 +363,6 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
---- !u!114 &18728434
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 18728430}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.392}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
 --- !u!222 &18728435
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -895,61 +864,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 90729956}
   m_CullTransparentMesh: 1
---- !u!1 &93007792
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 93007793}
-  - component: {fileID: 93007794}
-  m_Layer: 0
-  m_Name: WinterMansionAudioManager (1)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &93007793
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 93007792}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -83.8, y: -2.75442, z: -18.5761}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 198727774}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &93007794
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 93007792}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 70e0f6e060133464d88e7a8c467abbc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WinterMansionAudioManager
-  _musicSourceA: {fileID: 0}
-  _musicSourceB: {fileID: 0}
-  _sfxSource: {fileID: 0}
-  _menuMusic: {fileID: 0}
-  _explorationMusic: {fileID: 0}
-  _puzzleMusic: {fileID: 0}
-  _combatMusic: {fileID: 0}
-  _crossfadeDuration: 2.5
-  _defaultMasterVolume: 1
-  _defaultMusicVolume: 0.7
-  _defaultSfxVolume: 1
 --- !u!1 &94660796
 GameObject:
   m_ObjectHideFlags: 0
@@ -1178,7 +1092,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &142355057
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2261,7 +2175,6 @@ Transform:
   - {fileID: 582618485}
   - {fileID: 1893813800}
   - {fileID: 290429563}
-  - {fileID: 93007793}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &210905819
@@ -8008,13 +7921,13 @@ MonoBehaviour:
   _camera: {fileID: 146070572}
   _group: {fileID: 603795154}
   _arrowContainer: {fileID: 747443012}
-  _arrowUp: {fileID: 5592804459448695779, guid: 6243d6f652d8c8c408ddeb5b68eda79a, type: 3}
-  _arrowDown: {fileID: 1007856341527198491, guid: 4ab081f0b705e0e439b5e329c4297598, type: 3}
-  _arrowLeft: {fileID: 5994741144692821487, guid: fe0ca3bafd4576a41bc7fdc964539e6d, type: 3}
-  _arrowRight: {fileID: 766727605031721416, guid: 6f998583819ffec459c8c9ed6196073d, type: 3}
+  _arrowUp: {fileID: 5592804459448695779, guid: f439b053e4def3f4690ac517428fb237, type: 3}
+  _arrowDown: {fileID: 1007856341527198491, guid: 45804219e28a6d14280d15ee5a0acbad, type: 3}
+  _arrowLeft: {fileID: 5994741144692821487, guid: 711658dbf9a6d0a428d2491fdfe92464, type: 3}
+  _arrowRight: {fileID: 766727605031721416, guid: 2f50a35cc3acf9e448bfc5c6cb627971, type: 3}
   _useBackdrop: 1
-  _backdropColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-  _backdropSprite: {fileID: 0}
+  _backdropColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.49411765}
+  _backdropSprite: {fileID: 21300000, guid: 9602e986645bafe4d90a5baebe859f67, type: 3}
   _pendingColor: {r: 1, g: 1, b: 1, a: 1}
   _doneColor: {r: 0.55, g: 1, b: 0.6, a: 1}
   _wrongColor: {r: 1, g: 0.35, b: 0.35, a: 1}
@@ -10518,8 +10431,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -160, y: 140}
-  m_SizeDelta: {x: 200, y: 200}
+  m_AnchoredPosition: {x: -268, y: 236.09363}
+  m_SizeDelta: {x: 271.6791, y: 250.9579}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &777657433
 MonoBehaviour:
@@ -10864,7 +10777,6 @@ GameObject:
   - component: {fileID: 856533695}
   - component: {fileID: 856533694}
   - component: {fileID: 856533693}
-  - component: {fileID: 856533692}
   - component: {fileID: 856533691}
   m_Layer: 0
   m_Name: Arrows
@@ -10882,39 +10794,9 @@ CanvasGroup:
   m_GameObject: {fileID: 856533690}
   m_Enabled: 1
   m_Alpha: 1
-  m_Interactable: 1
+  m_Interactable: 0
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
---- !u!114 &856533692
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 856533690}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
 --- !u!222 &856533693
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -12155,9 +12037,9 @@ RectTransform:
   - {fileID: 903783940}
   - {fileID: 1129392908}
   - {fileID: 2016338491}
+  - {fileID: 777657432}
   - {fileID: 1649657349}
   - {fileID: 1339105411}
-  - {fileID: 777657432}
   m_Father: {fileID: 1825317435}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -13712,8 +13594,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 113}
+  m_SizeDelta: {x: 0, y: -213.6962}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1171177761
 MonoBehaviour:
@@ -14722,7 +14604,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 201.84802}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1284908647
@@ -14772,8 +14654,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 78
-  m_fontSizeBase: 78
+  m_fontSize: 48
+  m_fontSizeBase: 48
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -14811,7 +14693,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 80.7168, y: 242.66681, z: 61.590576, w: 53.34552}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -15264,8 +15146,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -160, y: 140}
-  m_SizeDelta: {x: 200, y: 200}
+  m_AnchoredPosition: {x: -259.3661, y: 221.12823}
+  m_SizeDelta: {x: 411.5478, y: 371.2564}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1339105412
 MonoBehaviour:
@@ -18361,8 +18243,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -160, y: 140}
-  m_SizeDelta: {x: 200, y: 200}
+  m_AnchoredPosition: {x: -259.3661, y: 221.12823}
+  m_SizeDelta: {x: 411.5478, y: 371.2564}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1649657350
 MonoBehaviour:
@@ -20161,12 +20043,12 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 856533696}
   - {fileID: 988720561}
   - {fileID: 142355061}
   - {fileID: 1215667971}
   - {fileID: 638416879}
   - {fileID: 18728431}
+  - {fileID: 856533696}
   - {fileID: 1894794587}
   m_Father: {fileID: 616401180}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -20215,7 +20097,7 @@ MonoBehaviour:
   cardSlotPrefab: {fileID: 4202518886312906723, guid: b1a0fe92eea3f4b4a92ddcae0522ec80, type: 3}
   dropStagger: 0.12
   actionIndicator: {fileID: 2016338492}
-  movementSlider: {fileID: 0}
+  movementSlider: {fileID: 1649657350}
   endTurnButton: {fileID: 777657433}
   exitAnimator: {fileID: 0}
 --- !u!114 &1825317438

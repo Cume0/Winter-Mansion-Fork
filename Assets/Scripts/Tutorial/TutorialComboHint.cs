@@ -271,8 +271,8 @@ public class TutorialComboHint : MonoBehaviour
         slotRect.sizeDelta = size;
 
         LayoutElement layout = slot.GetComponent<LayoutElement>();
-        layout.preferredWidth = size.x;
-        layout.preferredHeight = size.y;
+        layout.preferredWidth = 100f;
+        layout.preferredHeight = 100f;
 
         GameObject bg = new GameObject("Backdrop", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         bg.layer = slot.layer;
