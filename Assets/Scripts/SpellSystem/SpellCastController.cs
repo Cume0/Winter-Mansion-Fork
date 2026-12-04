@@ -11,12 +11,11 @@ public class SpellCastController : MonoBehaviour
 
     // ---------- ЗВУКИ НОТ ----------
 
-    [Header("Ноты (звук при нажатии стрелки)")]
-    [SerializeField] private AudioClip noteUp;
-    [SerializeField] private AudioClip noteDown;
-    [SerializeField] private AudioClip noteLeft;
-    [SerializeField] private AudioClip noteRight;
-    [SerializeField, Range(0f, 1f)] private float noteVolume = 1f;
+    [Header("Ноты (ID звука при нажатии стрелки)")]
+    [SerializeField] private string noteUpId;
+    [SerializeField] private string noteDownId;
+    [SerializeField] private string noteLeftId;
+    [SerializeField] private string noteRightId;
 
     // ---------- ВВОД ----------
 
@@ -172,20 +171,19 @@ public class SpellCastController : MonoBehaviour
 
     private void PlayNote(Direction direction)
     {
-        if (WinterMansionAudioManager.Instance == null) return;
+        if (AudioSystem.Instance == null) return;
 
-        AudioClip clip = null;
-
-        switch (direction)
+        string id = direction switch
         {
-            case Direction.Up:    clip = noteUp;    break;
-            case Direction.Down:  clip = noteDown;  break;
-            case Direction.Left:  clip = noteLeft;  break;
-            case Direction.Right: clip = noteRight; break;
-        }
+            Direction.Up    => noteUpId,
+            Direction.Down  => noteDownId,
+            Direction.Left  => noteLeftId,
+            Direction.Right => noteRightId,
+            _ => null
+        };
 
-        if (clip != null)
-            WinterMansionAudioManager.Instance.PlaySfx(clip, noteVolume);
+        if (!string.IsNullOrEmpty(id))
+            AudioSystem.Instance.PlaySound(id);
     }
 
     // ---------- РЕЗУЛЬТАТ КОМБИНАЦИИ ----------

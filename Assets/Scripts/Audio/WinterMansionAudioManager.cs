@@ -36,8 +36,6 @@ public class WinterMansionAudioManager : MonoBehaviour
 
     [SerializeField] private AudioClip _menuMusic;
     [SerializeField] private AudioClip _explorationMusic;
-    [SerializeField] private AudioClip _puzzleMusic;
-    [SerializeField] private AudioClip _combatMusic;
 
 
     // =========================================
@@ -308,12 +306,6 @@ public class WinterMansionAudioManager : MonoBehaviour
 
             case WinterMansionMusicState.Exploration:
                 return _explorationMusic;
-
-            case WinterMansionMusicState.Puzzle:
-                return _puzzleMusic;
-
-            case WinterMansionMusicState.Combat:
-                return _combatMusic;
 
             default:
                 return null;

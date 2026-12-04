@@ -130,6 +130,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!136 &5912821896305148355
 CapsuleCollider:
@@ -185,8 +186,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MusicController
   spellDB: {fileID: 11400000, guid: 5bd82028483282343bfc40b22f05a131, type: 2}
   spellTargeting: {fileID: 295772169827412733}
-  waitTime: 0.6
   arrowsUI: {fileID: 0}
+  noteUpId: 1
+  noteDownId: 0
+  noteLeftId: 2
+  noteRightId: 3
+  waitTime: 0.6
 --- !u!114 &8699938140142289494
 MonoBehaviour:
   m_ObjectHideFlags: 0
