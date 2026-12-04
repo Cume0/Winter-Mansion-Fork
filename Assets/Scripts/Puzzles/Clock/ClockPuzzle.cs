@@ -32,8 +32,6 @@ public class ClockPuzzle : MonoBehaviour
 
     [SerializeField] private TMP_Text _hintText;
 
-    [Tooltip("Показывать время в том же полудне, что и ответ: при ответе 14:32 стрелки на 3:24 покажут 15:24.")]
-    [SerializeField] private bool _matchTargetHalfOfDay = true;
 
 
     // =========================================
@@ -137,6 +135,8 @@ public class ClockPuzzle : MonoBehaviour
 
     private float _minuteDragDeltaDegrees;
 
+    private float _hourDragDeltaDegrees;
+
 
     // =========================================
     // HOUR HAND OFFSET
@@ -227,20 +227,46 @@ public class ClockPuzzle : MonoBehaviour
             return;
         }
 
-        GetTimeFromHands(out int hour, out int minute);
-
-        _timeText.text = FormatTime(hour, minute);
+        if (_isDragging)
+        {
+            GetPreviewTime(out int hour, out int minute);
+            _timeText.text = FormatTime(hour, minute);
+        }
+        else
+        {
+            _timeText.text = FormatTime(_currentHour, _currentMinute);
+        }
     }
 
 
-    // Время по углам стрелок (0° = 12 часов, по часовой).
-    private void GetTimeFromHands(out int hour, out int minute)
-    {
-        // Минутная: 6° на минуту.
-        minute = Mathf.FloorToInt(_minuteHand.ClockwiseAngle / 6f + 0.001f) % 60;
+    // =========================================
+    // 24-HOUR TIME WHILE DRAGGING
+    // =========================================
 
-        // Часовая: 30° на час (между отметками стрелка плавно идёт вместе с минутами).
-        hour = Mathf.FloorToInt(_hourHand.ClockwiseAngle / 30f + 0.001f) % 12;
+    // Циферблат 12-часовой, но время считаем в 24-часовом формате:
+    // каждый полный оборот часовой стрелки через 12 переключает 00–11 ⇄ 12–23,
+    // а минутная стрелка через 12 переносит час (23:59 → 00:00).
+    private void GetPreviewTime(out int hour, out int minute)
+    {
+        if (_draggedHourHand)
+        {
+            // Угол часовой стрелки «без обрезки по 360°»: вторая половина суток = +360°.
+            float startUnwrapped = _dragStartHourAngle + (_dragStartHour >= 12 ? 360f : 0f);
+            float unwrapped = startUnwrapped + _hourDragDeltaDegrees;
+
+            hour = PositiveModulo(Mathf.FloorToInt(unwrapped / 30f + 0.001f), 24);
+            minute = _dragStartMinute;   // при вращении часовой минуты не меняются
+        }
+        else
+        {
+            int totalMinutes =
+                _dragStartHour * 60 +
+                _dragStartMinute +
+                Mathf.RoundToInt(_minuteDragDeltaDegrees / 6f);
+
+            hour = PositiveModulo(Mathf.FloorToInt(totalMinutes / 60f), 24);
+            minute = PositiveModulo(totalMinutes, 60);
+        }
     }
 
 
@@ -358,6 +384,8 @@ public class ClockPuzzle : MonoBehaviour
 
         _minuteDragDeltaDegrees = 0f;
 
+        _hourDragDeltaDegrees = 0f;
+
 
         // Берём реальные визуальные углы стрелок.
 
@@ -400,6 +428,8 @@ public class ClockPuzzle : MonoBehaviour
             // Вращаем только часовую стрелку.
 
             _previewHourAngle += deltaAngle;
+
+            _hourDragDeltaDegrees += deltaAngle;
         }
         else
         {
@@ -472,16 +502,16 @@ public class ClockPuzzle : MonoBehaviour
                 Mathf.Repeat(_previewHourAngle, 360f);
 
 
-            // Каждый сектор 30 градусов = один час.
+            // Каждый сектор 30 градусов = один час,
+            // полный оборот через 12 — смена половины суток (24-часовой формат).
 
-            _currentHour =
-                Mathf.FloorToInt(normalizedAngle / 30f) % 12;
+            GetPreviewTime(out _currentHour, out _);
 
 
             // Минуты остаются неизменными.
 
             float normalAngle =
-                _currentHour * 30f +
+                (_currentHour % 12) * 30f +
                 _currentMinute * 0.5f;
 
 
@@ -521,7 +551,7 @@ public class ClockPuzzle : MonoBehaviour
 
             _currentHour = PositiveModulo(
                 _dragStartHour + hourCarry,
-                12
+                24
             );
 
 
@@ -540,7 +570,7 @@ public class ClockPuzzle : MonoBehaviour
 
 
             float normalAngle =
-                _currentHour * 30f +
+                (_currentHour % 12) * 30f +
                 _currentMinute * 0.5f;
 
 
@@ -606,7 +636,7 @@ public class ClockPuzzle : MonoBehaviour
 
 
         float hourAngle =
-            _currentHour * 30f +
+            (_currentHour % 12) * 30f +
             _currentMinute * 0.5f +
             _hourHandOffset;
 
@@ -638,54 +668,7 @@ public class ClockPuzzle : MonoBehaviour
         if (_timeText == null)
             return;
 
-
-        int previewHour;
-
-        int previewMinute;
-
-
-        if (_draggedHourHand)
-        {
-            // При движении часовой стрелки
-            // минуты не меняются.
-
-            float normalizedAngle =
-                Mathf.Repeat(_previewHourAngle, 360f);
-
-
-            previewHour =
-                Mathf.FloorToInt(normalizedAngle / 30f) % 12;
-
-
-            previewMinute = _dragStartMinute;
-        }
-        else
-        {
-            // При движении минутной стрелки
-            // часы изменяются пропорционально.
-
-            int previewTotalMinutes = Mathf.RoundToInt(
-                _dragStartMinute +
-                _minuteDragDeltaDegrees / 6f
-            );
-
-
-            int hourCarry =
-                Mathf.FloorToInt(previewTotalMinutes / 60f);
-
-
-            previewMinute = PositiveModulo(
-                previewTotalMinutes,
-                60
-            );
-
-
-            previewHour = PositiveModulo(
-                _dragStartHour + hourCarry,
-                12
-            );
-        }
-
+        GetPreviewTime(out int previewHour, out int previewMinute);
 
         _timeText.text = FormatTime(previewHour, previewMinute);
     }
@@ -705,15 +688,9 @@ public class ClockPuzzle : MonoBehaviour
     }
 
 
-    // Часы на циферблате 12-часовые (0..11).
-    // Для отображения переводим в тот же полудень, что и правильный ответ.
-    private string FormatTime(int hour12, int minute)
+    // 24-часовой формат: 00:00 … 23:59.
+    private string FormatTime(int hour, int minute)
     {
-        int hour = hour12;
-
-        if (_matchTargetHalfOfDay && _targetHour >= 12)
-            hour += 12;
-
         return $"{hour:00}:{minute:00}";
     }
 
@@ -741,10 +718,8 @@ public class ClockPuzzle : MonoBehaviour
 
     private void CheckSolution()
     {
-        int targetHourOnClock = _targetHour % 12;
-
-
-        if (_currentHour != targetHourOnClock)
+        // Сравниваем в 24-часовом формате: 14:32 и 02:32 — разное время.
+        if (_currentHour != _targetHour)
             return;
 
 

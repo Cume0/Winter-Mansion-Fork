@@ -20,6 +20,7 @@ public class CharacterAnimator : MonoBehaviour
     private static readonly int CastHash = Animator.StringToHash("Cast");
     private static readonly int HitHash = Animator.StringToHash("Hit");
     private static readonly int DieHash = Animator.StringToHash("Die");
+    private static readonly int IdleStateHash = Animator.StringToHash("Idle");
 
     [Header("References")]
     [Tooltip("Animator на модели. Пусто — ищется среди дочерних.")]
@@ -45,6 +46,9 @@ public class CharacterAnimator : MonoBehaviour
     [SerializeField] private bool _playHitOnDamage = true;
     [SerializeField] private bool _playCastOnSpell = true;
 
+    private bool _hasSpeedParam;
+    private bool _hasMoveAnimSpeedParam;
+
     private EntityController _entity;
     private SpellCastController _caster;
 
@@ -53,6 +57,44 @@ public class CharacterAnimator : MonoBehaviour
     private float _speedVelocity;
     private int _lastHealth;
     private bool _dead;
+
+    // Пока задана — модель смотрит на эту цель (диалог и т.п.), а не по направлению движения.
+    private Transform _lookTarget;
+
+    /// <summary>
+    /// Смотреть на цель (например, на NPC во время диалога).
+    /// Пока цель задана, персонаж стоит в Idle, даже если его немного сдвигают.
+    /// </summary>
+    public void SetLookTarget(Transform target)
+    {
+        _lookTarget = target;
+
+        if (target != null)
+            ForceIdle();
+    }
+
+    /// <summary>Сразу перейти в анимацию покоя.</summary>
+    public void ForceIdle()
+    {
+        _speed = 0f;
+        _speedVelocity = 0f;
+
+        if (_animator == null) return;
+
+        if (_hasSpeedParam)
+            _animator.SetFloat(SpeedHash, 0f);
+
+        // Плавно в Idle, не дожидаясь перехода по Speed.
+        if (_animator.isActiveAndEnabled && _animator.HasState(0, IdleStateHash))
+            _animator.CrossFadeInFixedTime(IdleStateHash, 0.15f, 0);
+    }
+
+    /// <summary>Перестать смотреть на цель. Если передан target — сбросить, только если смотрим именно на него.</summary>
+    public void ClearLookTarget(Transform target = null)
+    {
+        if (target == null || _lookTarget == target)
+            _lookTarget = null;
+    }
 
 
     private void Awake()
@@ -65,6 +107,8 @@ public class CharacterAnimator : MonoBehaviour
 
         if (_animator != null)
             _animator.applyRootMotion = false;   // движение делает код, не анимация
+
+        CheckAnimatorSetup();
 
         _entity = GetComponent<EntityController>();
         _caster = GetComponent<SpellCastController>();
@@ -107,18 +151,80 @@ public class CharacterAnimator : MonoBehaviour
         delta.y = 0f;
         _lastPosition = transform.position;
 
-        float rawSpeed = _dead ? 0f : delta.magnitude / Time.deltaTime;
-        _speed = Mathf.SmoothDamp(_speed, rawSpeed, ref _speedVelocity, _speedSmoothTime);
+        // Во время диалога (есть цель взгляда) и после смерти персонаж всегда стоит.
+        bool forceStill = _dead || _lookTarget != null;
 
-        _animator.SetFloat(SpeedHash, _speed);
-        _animator.SetFloat(MoveAnimSpeedHash,
-            Mathf.Clamp(_speed / _walkAnimationSpeed, _moveAnimSpeedClamp.x, _moveAnimSpeedClamp.y));
+        float rawSpeed = forceStill ? 0f : delta.magnitude / Time.deltaTime;
 
-        if (_faceMovement && !_dead && _model != null && delta.sqrMagnitude > 0.000001f)
+        if (forceStill)
+        {
+            _speed = 0f;
+            _speedVelocity = 0f;
+        }
+        else
+        {
+            _speed = Mathf.SmoothDamp(_speed, rawSpeed, ref _speedVelocity, _speedSmoothTime);
+        }
+
+        if (_hasSpeedParam)
+            _animator.SetFloat(SpeedHash, _speed);
+
+        if (_hasMoveAnimSpeedParam)
+            _animator.SetFloat(MoveAnimSpeedHash,
+                Mathf.Clamp(_speed / _walkAnimationSpeed, _moveAnimSpeedClamp.x, _moveAnimSpeedClamp.y));
+
+        if (_lookTarget != null && !_dead && _model != null)
+        {
+            Vector3 toTarget = _lookTarget.position - _model.position;
+            toTarget.y = 0f;
+
+            if (toTarget.sqrMagnitude > 0.0001f)
+            {
+                Quaternion look = Quaternion.LookRotation(toTarget.normalized, Vector3.up);
+                _model.rotation = Quaternion.RotateTowards(_model.rotation, look, _turnSpeed * Time.deltaTime);
+            }
+        }
+        else if (_faceMovement && !_dead && _model != null && delta.sqrMagnitude > 0.000001f)
         {
             Quaternion target = Quaternion.LookRotation(delta.normalized, Vector3.up);
             _model.rotation = Quaternion.RotateTowards(_model.rotation, target, _turnSpeed * Time.deltaTime);
         }
+    }
+
+
+    // =========================================
+    // SETUP CHECK
+    // =========================================
+
+    // Если в контроллере нет параметра Speed или состояния Idle — Walk не выключится никогда.
+    private void CheckAnimatorSetup()
+    {
+        if (_animator == null)
+        {
+            Debug.LogWarning($"{name}: CharacterAnimator — Animator not found in children.", this);
+            return;
+        }
+
+        if (_animator.runtimeAnimatorController == null)
+        {
+            Debug.LogWarning($"{name}: Animator has no Controller assigned.", _animator);
+            return;
+        }
+
+        foreach (AnimatorControllerParameter p in _animator.parameters)
+        {
+            if (p.nameHash == SpeedHash && p.type == AnimatorControllerParameterType.Float) _hasSpeedParam = true;
+            if (p.nameHash == MoveAnimSpeedHash && p.type == AnimatorControllerParameterType.Float) _hasMoveAnimSpeedParam = true;
+        }
+
+        if (!_hasSpeedParam)
+            Debug.LogWarning(
+                $"{name}: Animator Controller '{_animator.runtimeAnimatorController.name}' has no float parameter 'Speed' — " +
+                "Idle/Walk can't switch. Run Tools → Winter Mansion → Setup Main Character Animator.", _animator);
+
+        if (!_animator.HasState(0, IdleStateHash))
+            Debug.LogWarning(
+                $"{name}: Animator Controller has no state named 'Idle' on the Base Layer.", _animator);
     }
 
 

@@ -18,6 +18,10 @@ public class PlayerController : EntityController
     {
         base.Awake();
         rb = GetComponent<Rigidbody>();
+
+        // Движение идёт в FixedUpdate (50 раз/с), а камера и анимация — каждый кадр.
+        // Без интерполяции позиция меняется «ступеньками» и картинка дёргается.
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
         var asset = Resources.Load<InputActionAsset>("InputSystem_Actions");
 
         action_map_main = asset.FindActionMap("Main");

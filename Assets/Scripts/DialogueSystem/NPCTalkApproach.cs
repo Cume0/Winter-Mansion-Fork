@@ -9,6 +9,9 @@ using UnityEngine;
 public class NPCTalkApproach : MonoBehaviour
 {
     [Header("Player position")]
+    [Tooltip("Walk the player to a spot next to the NPC when the conversation starts. " +
+             "Off = the player just stays where they are (and only turns to face the NPC).")]
+    [SerializeField] private bool movePlayerToSpot = false;
     [Tooltip("How far to the right of the NPC (as seen on screen) the player stands, in world units.")]
     [SerializeField] private float sideDistance = 1.5f;
     [Tooltip("How fast the player walks to the spot, in world units per second.")]
@@ -24,19 +27,27 @@ public class NPCTalkApproach : MonoBehaviour
     [SerializeField] private Camera worldCamera;
 
     private Transform player;
+    private Rigidbody playerBody;
     private bool walking;
+
+    private const float ArriveDistance = 0.02f;
+    private const float ArriveAngle = 1f;
 
     public void Begin(Transform playerTransform)
     {
         if (playerTransform == null) return;
 
-        player = playerTransform;
-        walking = true;
+        // The Interactor may be on a child — move the player's root (the one with the Rigidbody).
+        playerBody = playerTransform.GetComponentInParent<Rigidbody>();
+        player = playerBody != null ? playerBody.transform : playerTransform;
+
+        walking = movePlayerToSpot;
     }
 
     public void End()
     {
         player = null;
+        playerBody = null;
         walking = false;
     }
 
@@ -44,16 +55,29 @@ public class NPCTalkApproach : MonoBehaviour
     {
         if (player == null) return; // not in a conversation (or the player was destroyed)
 
-        if (walking) WalkPlayerToSpot();
+        // Without a Rigidbody the transform can be moved every frame.
+        if (walking && playerBody == null) WalkPlayerToSpot(Time.deltaTime);
         if (npcFacesPlayer) TurnTowardsPlayer();
+    }
+
+    // The player has an interpolated Rigidbody: moving its transform directly fights the physics
+    // (the body snaps back every step, the player never arrives and keeps "walking" on the spot).
+    // So with a Rigidbody we move it in FixedUpdate through MovePosition, like PlayerController does.
+    private void FixedUpdate()
+    {
+        if (player == null || !walking || playerBody == null) return;
+
+        WalkPlayerToSpot(Time.fixedDeltaTime);
     }
 
     // Moves the player along a circle around the NPC: the angle swings towards the "right of the NPC"
     // direction while the distance eases to sideDistance. Both advance at the same time and at walkSpeed.
-    private void WalkPlayerToSpot()
+    private void WalkPlayerToSpot(float dt)
     {
+        Vector3 current = playerBody != null ? playerBody.position : player.position;
+
         Vector3 center = transform.position;
-        Vector3 offset = player.position - center;
+        Vector3 offset = current - center;
         offset.y = 0f;
 
         float radius = offset.magnitude;
@@ -62,7 +86,7 @@ public class NPCTalkApproach : MonoBehaviour
         Vector3 right = ScreenRight();
         float targetAngle = Mathf.Atan2(right.z, right.x) * Mathf.Rad2Deg;
 
-        float step = walkSpeed * Time.deltaTime;
+        float step = walkSpeed * dt;
         radius = Mathf.MoveTowards(radius, sideDistance, step);
 
         // Distance along the circle = radius * angle, so the angle step is step / radius (in radians).
@@ -73,10 +97,13 @@ public class NPCTalkApproach : MonoBehaviour
         Vector3 newOffset = new Vector3(Mathf.Cos(radians), 0f, Mathf.Sin(radians)) * radius;
 
         // Only the ground position changes, so the player keeps whatever height they have.
-        player.position = new Vector3(center.x + newOffset.x, player.position.y, center.z + newOffset.z);
+        Vector3 next = new Vector3(center.x + newOffset.x, current.y, center.z + newOffset.z);
 
-        bool arrived = Mathf.Approximately(radius, sideDistance)
-                       && Mathf.Abs(Mathf.DeltaAngle(angle, targetAngle)) < 0.5f;
+        if (playerBody != null) playerBody.MovePosition(next);
+        else player.position = next;
+
+        bool arrived = Mathf.Abs(radius - sideDistance) < ArriveDistance
+                       && Mathf.Abs(Mathf.DeltaAngle(angle, targetAngle)) < ArriveAngle;
         if (arrived) walking = false;
     }
 
