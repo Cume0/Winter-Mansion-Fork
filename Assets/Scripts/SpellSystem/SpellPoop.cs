@@ -12,6 +12,13 @@ public static class SpellPoop
 
         int roll = RandomizeDamage(spell);   // один бросок на всех целей, как в DnD
 
+        // Цепное заклинание: эффекты применяются по очереди, по мере прыжков разряда.
+        if (spell.effectType.HasFlag(EffectType.Chain))
+        {
+            ChainSpell.Cast(spell, caster, target, roll);
+            return;
+        }
+
         foreach (EntityController t in ResolveTargets(spell, caster, target))
             ApplyEffects(spell, caster, t, roll);
     }
@@ -33,8 +40,10 @@ public static class SpellPoop
         }
     }
 
-    private static void ApplyEffects(SpellData spell, EntityController caster, EntityController t, int roll)
+    public static void ApplyEffects(SpellData spell, EntityController caster, EntityController t, int roll)
     {
+        if (t == null) return;   // цель могла умереть/исчезнуть (цепь, задержки)
+
         if (spell.effectType.HasFlag(EffectType.Damage)) t.TakeDamage(roll);
 
         if (t == null || t.GetHealth() <= 0) return;   // умер от урона: остальное не нужно
