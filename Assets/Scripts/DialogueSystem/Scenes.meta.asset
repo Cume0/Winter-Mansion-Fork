@@ -81,10 +81,25 @@ MonoBehaviour:
       speakerType: 0
       text: Safe travels!
       choices: []
-  - id: example_dialogue
+  - id: npc_greeting_second
     maxBubbles: 0
     lines:
     - speaker: Villager
       speakerType: 0
-      text: BOO
+      text: Oh, it's you again! Did you find what you were looking for?
+      choices: []
+    - speaker: Villager
+      speakerType: 0
+      text: I haven't heard anything new since we last spoke.
+      choices: []
+  - id: npc_greeting_repeat
+    maxBubbles: 0
+    lines:
+    - speaker: Villager
+      speakerType: 0
+      text: Still here, as you can see.
+      choices: []
+    - speaker: Villager
+      speakerType: 0
+      text: Nothing new to tell you. Safe travels, friend!
       choices: []

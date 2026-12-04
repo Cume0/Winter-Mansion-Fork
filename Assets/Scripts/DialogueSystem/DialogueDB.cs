@@ -89,12 +89,16 @@ public class DialogueDB : ScriptableObject
     //Sample data
     public const string SampleGreetingId = "npc_greeting";
     public const string SampleChoiceDemoId = "npc_choice_demo";
+    public const string SampleSecondId = "npc_greeting_second";
+    public const string SampleRepeatId = "npc_greeting_repeat";
 
     [ContextMenu("Add Sample Dialogue")]
     public void AddSampleDialogue()
     {
         AddSampleIfMissing(CreateSampleGreeting());
         AddSampleIfMissing(CreateSampleChoiceDemo());
+        AddSampleIfMissing(CreateSampleSecond());
+        AddSampleIfMissing(CreateSampleRepeat());
         FinishSampleEdit();
     }
 
@@ -103,6 +107,8 @@ public class DialogueDB : ScriptableObject
     {
         ReplaceOrAddSample(CreateSampleGreeting());
         ReplaceOrAddSample(CreateSampleChoiceDemo());
+        ReplaceOrAddSample(CreateSampleSecond());
+        ReplaceOrAddSample(CreateSampleRepeat());
         FinishSampleEdit();
     }
 
@@ -140,6 +146,34 @@ public class DialogueDB : ScriptableObject
                 new DialogueLine { speaker = "Villager", text = "If you're heading north, keep your wits about you." },
                 new DialogueLine { speaker = "Villager", text = "And whatever you do, don't trust the glowing lights." },
                 new DialogueLine { speaker = "Villager", text = "Well, that's all I know. Safe travels!" },
+            }
+        };
+    }
+
+    private static DialogueSequence CreateSampleSecond()
+    {
+        return new DialogueSequence
+        {
+            id = SampleSecondId,
+            maxBubbles = 0,
+            lines = new List<DialogueLine>
+            {
+                new DialogueLine { speaker = "Villager", text = "Oh, it's you again! Did you find what you were looking for?" },
+                new DialogueLine { speaker = "Villager", text = "I haven't heard anything new since we last spoke." },
+            }
+        };
+    }
+
+    private static DialogueSequence CreateSampleRepeat()
+    {
+        return new DialogueSequence
+        {
+            id = SampleRepeatId,
+            maxBubbles = 0,
+            lines = new List<DialogueLine>
+            {
+                new DialogueLine { speaker = "Villager", text = "Still here, as you can see." },
+                new DialogueLine { speaker = "Villager", text = "Nothing new to tell you. Safe travels, friend!" },
             }
         };
     }
