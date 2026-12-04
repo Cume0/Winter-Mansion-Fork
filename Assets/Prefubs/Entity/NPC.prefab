@@ -44,6 +44,7 @@ GameObject:
   - component: {fileID: 5673583574244413945}
   - component: {fileID: 5620177770583545341}
   - component: {fileID: 7839225494550202868}
+  - component: {fileID: 505178542058850605}
   m_Layer: 6
   m_Name: NPC_Placeholder
   m_TagString: Untagged
@@ -160,9 +161,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NPCDialogue
   prompt: Talk
-  dialogueId: 
+  firstDialogueId: 
+  secondDialogueId: 
+  repeatDialogueId: 
   bubbleAnchor: {fileID: 1043229241996911909}
   endDistance: 6
+--- !u!114 &505178542058850605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4374488541918789677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 362d28d64ec874c79ae84ac2bacdc5c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCTalkApproach
+  sideDistance: 1.5
+  walkSpeed: 3
+  npcFacesPlayer: 1
+  turnSpeed: 360
+  worldCamera: {fileID: 0}
 --- !u!1 &7636450441492736404
 GameObject:
   m_ObjectHideFlags: 0

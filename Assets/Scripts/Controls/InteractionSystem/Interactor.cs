@@ -12,11 +12,15 @@ public class Interactor : MonoBehaviour
 
     [SerializeField] private HoverController hoverController;
 
+    [SerializeField] private InteractionPromptController promptController;
+
+
     void Update()
     {
         if (InputModeController.Instance != null && InputModeController.Instance.Mode != InputMode.Explore)
         {
             hoverController?.ClearOutlines(this);
+            if (promptController != null) promptController.Hide();
             return;
         }
 
@@ -62,6 +66,8 @@ public class Interactor : MonoBehaviour
                 new[] {targetObject}
                 );
 
+            if (promptController != null) promptController.Show(targetObject);
+
             if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
             {
                 foundInteractable.Interact(this);
@@ -70,6 +76,7 @@ public class Interactor : MonoBehaviour
         else
         {
             hoverController?.ClearOutlines(this);
+            if (promptController != null) promptController.Hide();
         }
     }
 
