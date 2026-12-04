@@ -23,6 +23,18 @@ public class ClockHand : MonoBehaviour,
     private void Awake()
     {
         _handRect = GetComponent<RectTransform>();
+
+        // Если ссылка потерялась (например, ClockPuzzleManager пересоздали),
+        // берём единственный ClockPuzzle на сцене.
+        if (_puzzle == null)
+        {
+            _puzzle = FindObjectOfType<ClockPuzzle>(true);
+
+            if (_puzzle == null)
+                Debug.LogError("ClockHand: ClockPuzzle is not assigned and not found in the scene.", this);
+            else
+                Debug.LogWarning($"ClockHand: Puzzle was not assigned, using '{_puzzle.name}'. Assign it in the Inspector.", this);
+        }
     }
 
     public void OnPointerDown(PointerEventData eventData)
