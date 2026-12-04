@@ -17,7 +17,7 @@ public class Combatant : MonoBehaviour
     public float remainingMovement;
     public bool isAlive;
     public bool isPlayer;
-    public const float MovementPerTurn = 5.0f;
+    public const float MovementPerTurn = 10.0f;
 
     public event System.Action useActionEvent;
     public event System.Action useMovementEvent;
