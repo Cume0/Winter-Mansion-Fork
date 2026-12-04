@@ -692,8 +692,8 @@ MonoBehaviour:
   _enemyCharSheet: {fileID: 11400000, guid: 8ce3ac1881ef7f34fb166e7ba183db6f, type: 2}
   background: {fileID: 8237072858767237990}
   group: {fileID: 8459015933030330504}
-  playerColor: {r: 0.2, g: 0.2, b: 0.8, a: 1}
-  enemyColor: {r: 0.65, g: 0.1, b: 0.1, a: 1}
+  playerColor: {r: 1, g: 1, b: 1, a: 1}
+  enemyColor: {r: 1, g: 1, b: 1, a: 1}
   pendingColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   dropHeight: 200
   dropDuration: 0.55
