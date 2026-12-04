@@ -90,7 +90,11 @@ public class TutorialController : MonoBehaviour
     private bool _madeMistake;
     private bool _running;
 
+    private bool _completed;
+    private bool _skipped;   // пройден до рестарта уровня — не запускаем
+
     public bool IsRunning => _running;
+    public bool IsCompleted => _completed;
     
     /// <summary>
     /// Погасить свет (вызывать, пока экран чёрный —
@@ -98,7 +102,20 @@ public class TutorialController : MonoBehaviour
     /// </summary>
     public void PrepareDarkness()
     {
+        if (_skipped || _completed) return;
+
         _lights?.TurnOffInstant();
+    }
+
+    private void Awake()
+    {
+        // Уровень перезапущен после прохождения туториала — свет горит, обучения нет.
+        if (LevelRestartFlags.SkipTutorial)
+        {
+            LevelRestartFlags.SkipTutorial = false;
+            _skipped = true;
+            _completed = true;
+        }
     }
 
     private void Start()
@@ -131,7 +148,7 @@ public class TutorialController : MonoBehaviour
     /// <summary>Запуск туториала (например, из StairToMainTransition.onMainShown).</summary>
     public void Begin()
     {
-        if (_running) return;
+        if (_running || _skipped) return;
 
         if (_caster == null || _subtitle == null || _comboHint == null)
         {
@@ -182,7 +199,36 @@ public class TutorialController : MonoBehaviour
         }
 
         _running = false;
+        _completed = true;
         onTutorialFinished?.Invoke();
+    }
+
+
+    /// <summary>
+    /// Начать туториал заново (кнопка Restart в меню паузы, пока туториал идёт).
+    /// </summary>
+    public void RestartTutorial()
+    {
+        if (!_running) return;
+
+        StopAllCoroutines();
+
+        _caster.CancelPendingCast();
+        _caster.RequiredSpell = null;
+
+        _comboHint.Hide();
+        _subtitle.Hide();
+
+        _currentSequence = null;
+        _currentSpell = null;
+        _currentStep = null;
+        _result = CastResult.None;
+        _running = false;
+
+        // Если свет уже включили на прошлой попытке — снова темно.
+        _lights?.TurnOffInstant();
+
+        Begin();
     }
 
 

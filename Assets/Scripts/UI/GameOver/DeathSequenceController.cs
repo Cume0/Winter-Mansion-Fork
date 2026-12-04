@@ -762,6 +762,7 @@ public class DeathSequenceController : MonoBehaviour
         Cursor.visible = true;
 
         RestartedAfterDeath = true;
+        LevelRestartFlags.PrepareRestart();
 
         Scene scene = SceneManager.GetActiveScene();
 

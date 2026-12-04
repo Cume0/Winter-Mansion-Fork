@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class CharSheet : ScriptableObject
 {
+    [field: SerializeField] public Texture2D CharSheetTexture { get; private set; }
+    
     public string characterName;
     public int maxHP;
     public int currentHP;

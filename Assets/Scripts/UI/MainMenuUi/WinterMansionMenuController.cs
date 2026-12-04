@@ -87,6 +87,19 @@ public class WinterMansionMenuController : MonoBehaviour
 
     private bool _optionsOpenedFromPause;
 
+
+    // =========================================
+    // RESTART (TUTORIAL / GAME)
+    // =========================================
+
+    [Header("Restart")]
+    [Tooltip("Туториал уровня (если есть). Пусто — ищется на сцене автоматически.")]
+    [SerializeField] private TutorialController _tutorial;
+    [Tooltip("Текст на кнопке Restart в меню паузы (необязательно).")]
+    [SerializeField] private TMP_Text _restartButtonLabel;
+    [SerializeField] private string _restartGameText = "Restart";
+    [SerializeField] private string _restartTutorialText = "Restart Tutorial";
+
     private static bool _restartIntoGameplay;
 
 
@@ -348,6 +361,8 @@ public class WinterMansionMenuController : MonoBehaviour
 
         ShowPausePage();
 
+        UpdateRestartLabel();
+
         StartCoroutine(FadeAndEnable(1f));
     }
 
@@ -373,7 +388,47 @@ public class WinterMansionMenuController : MonoBehaviour
         if (!_paused && !restartingAfterDeath)
             return;
 
+        // Идёт туториал — перезапускаем только его, без перезагрузки уровня.
+        TutorialController tutorial = GetTutorial();
+
+        if (!restartingAfterDeath && tutorial != null && tutorial.IsRunning)
+        {
+            StartCoroutine(RestartTutorialRoutine(tutorial));
+            return;
+        }
+
         StartCoroutine(ReloadCurrentScene(true));
+    }
+
+
+    private IEnumerator RestartTutorialRoutine(TutorialController tutorial)
+    {
+        // Закрываем паузу как при Resume, затем перезапускаем туториал.
+        yield return LeaveMenuToGameplay();
+
+        tutorial.RestartTutorial();
+    }
+
+
+    private TutorialController GetTutorial()
+    {
+        if (_tutorial == null)
+            _tutorial = FindObjectOfType<TutorialController>();
+
+        return _tutorial;
+    }
+
+
+    private void UpdateRestartLabel()
+    {
+        if (_restartButtonLabel == null)
+            return;
+
+        TutorialController tutorial = GetTutorial();
+
+        _restartButtonLabel.text = tutorial != null && tutorial.IsRunning
+            ? _restartTutorialText
+            : _restartGameText;
     }
 
 
@@ -780,6 +835,10 @@ public class WinterMansionMenuController : MonoBehaviour
 
         // Сохраняем поведение Restart и Return to Title.
         _restartIntoGameplay = restartIntoGameplay;
+
+        // При рестарте не повторяем вступление и пройденный туториал.
+        if (restartIntoGameplay)
+            LevelRestartFlags.PrepareRestart();
 
         // Возвращаем нормальное время перед загрузкой сцены.
         Time.timeScale = 1f;

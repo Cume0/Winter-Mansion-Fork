@@ -41,6 +41,21 @@ public class DialogueBubble : MonoBehaviour
     [Tooltip("Space between the bubble edge and the text (x = left/right, y = top/bottom).")]
     [SerializeField] private Vector2 padding = new Vector2(20f, 14f);
 
+    [Header("Aspect Ratio")]
+    [Tooltip("Keep the bubble at a fixed width:height ratio (e.g. to match the bubble sprite).")]
+    [SerializeField] private bool keepAspectRatio = true;
+    [Tooltip("Width:height ratio. 593:306 matches the bubble sprite; 2:1 also works.")]
+    [SerializeField] private Vector2 aspectRatio = new Vector2(593f, 306f);
+    [Tooltip("With a fixed ratio, the bubble may grow past Max Width if the text would not fit otherwise.")]
+    [SerializeField] private float absoluteMaxWidth = 900f;
+
+    [Header("Extra Space")]
+    [Tooltip("Extra room on top of the size the text needs, in pixels (x = width, y = height). " +
+             "With Keep Aspect Ratio only x is used — height follows the ratio.")]
+    [SerializeField] private Vector2 extraSpace = new Vector2(30f, 20f);
+    [Tooltip("Extra room as a fraction of the needed size: 0.1 = 10% bigger.")]
+    [SerializeField, Range(0f, 1f)] private float extraSpacePercent = 0.1f;
+
     [Header("Animation")]
     [SerializeField] private float appearDuration = 0.15f;
     [SerializeField] private float fadeOutDuration = 0.35f;
@@ -125,10 +140,25 @@ public class DialogueBubble : MonoBehaviour
         label.maxVisibleCharacters = int.MaxValue;
 
         // Size the bubble to the full text up front so it doesn't grow while typing.
-        float maxTextWidth = Mathf.Max(1f, maxWidth - padding.x * 2f);
-        Vector2 preferred = label.GetPreferredValues(text, maxTextWidth, 0f);
-        float width = Mathf.Clamp(preferred.x + padding.x * 2f, minWidth, maxWidth);
-        height = preferred.y + padding.y * 2f;
+        float width;
+
+        if (keepAspectRatio && aspectRatio.x > 0f && aspectRatio.y > 0f)
+        {
+            width = FitWidthForAspect(text);
+            width = width * (1f + extraSpacePercent) + extraSpace.x;
+            height = width * aspectRatio.y / aspectRatio.x;
+        }
+        else
+        {
+            float maxTextWidth = Mathf.Max(1f, maxWidth - padding.x * 2f);
+            Vector2 preferred = label.GetPreferredValues(text, maxTextWidth, 0f);
+            width = Mathf.Clamp(preferred.x + padding.x * 2f, minWidth, maxWidth);
+            height = preferred.y + padding.y * 2f;
+
+            width = width * (1f + extraSpacePercent) + extraSpace.x;
+            height = height * (1f + extraSpacePercent) + extraSpace.y;
+        }
+
         rect.sizeDelta = new Vector2(width, height);
 
         label.ForceMeshUpdate();
@@ -149,6 +179,41 @@ public class DialogueBubble : MonoBehaviour
         offsetY = -spawnDropDistance;
         targetOffsetY = 0f;
         ApplyVisuals(1f);
+    }
+
+    // Smallest width (>= minWidth) at which the text fits inside a box
+    // of the fixed aspect ratio. Binary search: wider box = fewer lines = text fits better.
+    private float FitWidthForAspect(string text)
+    {
+        float ratio = aspectRatio.y / aspectRatio.x; // height per 1 px of width
+
+        bool Fits(float w)
+        {
+            float textWidth = Mathf.Max(1f, w - padding.x * 2f);
+            float textHeight = label.GetPreferredValues(text, textWidth, 0f).y;
+            return textHeight + padding.y * 2f <= w * ratio;
+        }
+
+        float lo = minWidth;
+        float hi = Mathf.Max(minWidth, maxWidth);
+
+        if (Fits(lo)) return lo;
+
+        // Doesn't fit even at maxWidth — allow growing up to absoluteMaxWidth.
+        if (!Fits(hi))
+        {
+            hi = Mathf.Max(hi, absoluteMaxWidth);
+            if (!Fits(hi)) return hi;
+        }
+
+        for (int i = 0; i < 12; i++)
+        {
+            float mid = (lo + hi) * 0.5f;
+            if (Fits(mid)) hi = mid;
+            else lo = mid;
+        }
+
+        return hi;
     }
 
     //Reveal the whole line immediately

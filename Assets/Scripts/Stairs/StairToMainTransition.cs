@@ -52,8 +52,9 @@ public class StairToMainTransition : MonoBehaviour
             return;
         }
 
-        // После рестарта со смерти вступление на лестнице не повторяем.
-        bool restarted = DeathSequenceController.RestartedAfterDeath;
+        // После рестарта (смерть или меню паузы) вступление на лестнице не повторяем.
+        bool restarted = LevelRestartFlags.SkipIntro || DeathSequenceController.RestartedAfterDeath;
+        LevelRestartFlags.SkipIntro = false;
         DeathSequenceController.RestartedAfterDeath = false;
 
         if (skipCutscene || restarted)

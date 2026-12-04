@@ -103,7 +103,6 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
-  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -240,9 +239,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueBubble
   label: {fileID: 303565716089810360}
+  background: {fileID: 0}
+  npcStyle:
+    backgroundColor: {r: 1, g: 1, b: 1, a: 0.95}
+    textColor: {r: 0, g: 0, b: 0, a: 1}
+    horizontalOffset: -50
+  playerStyle:
+    backgroundColor: {r: 0.78, g: 0.9, b: 1, a: 0.95}
+    textColor: {r: 0, g: 0, b: 0, a: 1}
+    horizontalOffset: 50
   minWidth: 80
   maxWidth: 360
-  padding: {x: 20, y: 14}
+  padding: {x: 50, y: 50}
+  keepAspectRatio: 1
+  aspectRatio: {x: 593, y: 306}
+  absoluteMaxWidth: 900
+  extraSpace: {x: 50, y: 70}
+  extraSpacePercent: 0
   appearDuration: 0.15
   fadeOutDuration: 0.35
   riseSharpness: 14
