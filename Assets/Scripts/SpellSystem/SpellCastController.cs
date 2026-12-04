@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
-using System.Collections; 
+using System.Collections;
 
 public class SpellCastController : MonoBehaviour
 {
@@ -30,6 +30,37 @@ public class SpellCastController : MonoBehaviour
 
     [SerializeField] private ArrowsUI arrowsUI;
 
+    // ---------- ДЛЯ ТУТОРИАЛА ----------
+
+    /// <summary>Игрок нажал стрелку во время каста.</summary>
+    public event System.Action<Direction> OnArrowInput;
+    /// <summary>Заклинание реально применено (для целевых — после выбора цели).</summary>
+    public event System.Action<SpellData> OnSpellCast;
+    /// <summary>Комбинация распознана как заклинание (до выбора цели).</summary>
+    public event System.Action<SpellData> OnSpellResolved;
+    /// <summary>Каст не удался: неверная комбинация, таймаут или отмена выбора цели.</summary>
+    public event System.Action OnSpellFailed;
+
+    /// <summary>
+    /// Если задано — сработать может только это заклинание,
+    /// любая другая комбинация считается ошибкой (без дикой магии).
+    /// </summary>
+    public SpellData RequiredSpell { get; set; }
+
+    public SpellDB SpellDatabase => spellDB;
+
+    /// <summary>
+    /// Тихо отменить ожидающий каст (выбор цели), не вызывая OnSpellFailed.
+    /// Возвращает управление в Explore.
+    /// </summary>
+    public void CancelPendingCast()
+    {
+        if (pendingSpell == null) return;
+
+        pendingSpell = null;
+        spellTargeting.EndTargeting();
+    }
+
     void Awake ()
     {
         spellInputBuffer = new SpellInputBuffer();
@@ -41,11 +72,14 @@ public class SpellCastController : MonoBehaviour
             if (pendingSpell == null) return;
             SpellPoop.Cast(pendingSpell, GetComponent<EntityController>(), targetInfo);
             if (myTurn != null) myTurn.UseAction();
+            SpellData cast = pendingSpell;
             pendingSpell = null;
+            OnSpellCast?.Invoke(cast);
         };
         spellTargeting.OnTargetCancelled += () =>
         {
             pendingSpell = null;
+            OnSpellFailed?.Invoke();
         };
 
         var asset = Resources.Load<InputActionAsset>("InputSystem_Actions");
@@ -94,7 +128,7 @@ public class SpellCastController : MonoBehaviour
         if (start_play_action.WasPressedThisFrame())
         {
             arrowsUI.ForceFinishFade();
-            
+
             arrowsUI.TurnOnArrowsUI();
             InputModeController.Instance.SetMode(InputMode.Music);
         }
@@ -105,21 +139,25 @@ public class SpellCastController : MonoBehaviour
         if (up_key_action.WasPressedThisFrame())
         {
             arrowsUI.SpawnUpArrow();
+            OnArrowInput?.Invoke(Direction.Up);
             spellInputBuffer.AddInput(Direction.Up);
         }
         if (down_key_action.WasPressedThisFrame())
         {
             arrowsUI.SpawnDownArrow();
+            OnArrowInput?.Invoke(Direction.Down);
             spellInputBuffer.AddInput(Direction.Down);
         }
         if (left_key_action.WasPressedThisFrame())
         {
             arrowsUI.SpawnLeftArrow();
+            OnArrowInput?.Invoke(Direction.Left);
             spellInputBuffer.AddInput(Direction.Left);
         }
         if (right_key_action.WasPressedThisFrame())
         {
             arrowsUI.SpawnRightArrow();
+            OnArrowInput?.Invoke(Direction.Right);
             spellInputBuffer.AddInput(Direction.Right);
         }
     }
@@ -129,17 +167,30 @@ public class SpellCastController : MonoBehaviour
 
         List<Direction> spellSequence = new List<Direction>(sequence);
 
-        SpellData result = SpellChecker.Resolve(spellSequence, spellDB);
+        SpellData result;
+
+        if (RequiredSpell != null)
+        {
+            // Туториал: только нужное заклинание, без дикой магии.
+            SpellData found = spellDB.FindSpell(spellSequence);
+            result = found == RequiredSpell ? found : null;
+        }
+        else
+        {
+            result = SpellChecker.Resolve(spellSequence, spellDB);
+        }
 
         if (myTurn != null && result == null) myTurn.UseAction();
 
         if (result != null)
         {
             Debug.Log("Cast spell: " + result.spellName);
+            OnSpellResolved?.Invoke(result);
             if(result.scopeType == ScopeType.Self)
             {
                 SpellPoop.Cast(result, GetComponent<EntityController>(), new TargetInfo());
                 if (myTurn != null) myTurn.UseAction();
+                OnSpellCast?.Invoke(result);
 
                 WaitingTimeBeforeExplore();
             }
@@ -163,6 +214,7 @@ public class SpellCastController : MonoBehaviour
         else
         {
             WaitingTimeBeforeExplore();
+            OnSpellFailed?.Invoke();
         }
 
         spellInputBuffer.Reset();
@@ -178,8 +230,10 @@ public class SpellCastController : MonoBehaviour
         WaitingTimeBeforeExplore();
 
         spellInputBuffer.Reset();
-        
+
         arrowsUI.TurnOffArrowsUI();
+
+        OnSpellFailed?.Invoke();
     }
 
     // ДЛЯ БОЯ и НЕ БОЯ

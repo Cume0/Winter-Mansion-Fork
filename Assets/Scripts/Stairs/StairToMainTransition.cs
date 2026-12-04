@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Events;
 
 /// <summary>
 /// Переход Level_2: катсцена на лестнице (Stair) → игра (Main).
@@ -33,6 +34,13 @@ public class StairToMainTransition : MonoBehaviour
     [Tooltip("Пропустить катсцену и сразу начать с Main (для тестов).")]
     [SerializeField] private bool skipCutscene;
 
+    [Header("Events")]
+    [Tooltip("Main только что включён, экран ещё чёрный. Сюда — TutorialController.PrepareDarkness.")]
+    public UnityEvent onMainActivated;
+
+    [Tooltip("Main полностью показан (после плавного появления). Сюда — TutorialController.Begin.")]
+    public UnityEvent onMainShown;
+
     private bool _switched;
 
     private void Awake()
@@ -53,7 +61,9 @@ public class StairToMainTransition : MonoBehaviour
             _switched = true;
             stairRoot.SetActive(false);
             mainRoot.SetActive(true);
+            onMainActivated?.Invoke();
             SetFade(0f);
+            StartCoroutine(InvokeShownNextFrame());
             return;
         }
 
@@ -92,6 +102,7 @@ public class StairToMainTransition : MonoBehaviour
 
         stairRoot.SetActive(false);
         mainRoot.SetActive(true);
+        onMainActivated?.Invoke();
 
         // Даём системам Main отработать Awake/Start (камера, InputModeController, враги).
         yield return null;
@@ -111,6 +122,15 @@ public class StairToMainTransition : MonoBehaviour
         }
 
         SetFade(0f);
+
+        onMainShown?.Invoke();
+    }
+
+    private IEnumerator InvokeShownNextFrame()
+    {
+        // ждём Start систем Main
+        yield return null;
+        onMainShown?.Invoke();
     }
 
     private void SetFade(float alpha)

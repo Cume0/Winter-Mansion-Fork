@@ -33,6 +33,17 @@ public class SpellDB : ScriptableObject
         return result; // null, если не нашли
     }
 
+    /// <summary>Комбинация стрелок для заклинания (null, если его нет в базе).</summary>
+    public List<Direction> GetSequence(SpellData spell)
+    {
+        foreach (var entry in spells)
+        {
+            if (entry.spell == spell)
+                return new List<Direction>(entry.sequence);
+        }
+        return null;
+    }
+
     public SpellData GetRandomWildMagic()
     {
         if (wildMagicPool.Count == 0) return null;
