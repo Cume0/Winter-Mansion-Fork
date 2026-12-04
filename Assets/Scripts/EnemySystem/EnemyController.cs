@@ -38,7 +38,7 @@ public class EnemyController : EntityController
         Mover = GetComponent<EnemyMover>();
         StandUp = GetComponent<EnemyStandUp>();
 
-        if (Mover == null)
+        if (Mover == null && RequiresMover)
             Debug.LogError($"{name}: EnemyMover (+ NavMeshAgent) is missing — enemy cannot move.", this);
     }
 
@@ -56,9 +56,20 @@ public class EnemyController : EntityController
         return h.IsChildOf(target) || h.IsChildOf(transform);
     }
 
+    // Статичным врагам (улей) NavMeshAgent не нужен.
+    protected virtual bool RequiresMover => true;
+
+    /// <summary>Состояние вне боя. Обычный враг — патруль.</summary>
+    public virtual IEnemyState CreateIdleState() => new PatrolState(this);
+
+    /// <summary>Состояние в бою. Обычный враг — идёт к игроку и атакует.</summary>
+    public virtual IEnemyState CreateCombatState() => new InCombatState(this);
+
     private void Start()
     {
-        SwitchState(new PatrolState(this));
+        // Заспавненный посреди боя враг уже мог получить боевое состояние до Start.
+        if (currentState == null)
+            SwitchState(CreateIdleState());
     }
 
     private void Update()

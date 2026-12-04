@@ -100,7 +100,7 @@ public class CombatManager : MonoBehaviour
     private Combatant CreateEnemyCombatant(EnemyController enemy)
     {
         Combatant c = AttachCombatant(enemy.gameObject, false);
-        enemy.SwitchState(new InCombatState(enemy));
+        enemy.SwitchState(enemy.CreateCombatState());
         return c;
     }
 
@@ -252,7 +252,7 @@ public class CombatManager : MonoBehaviour
 
                 if (enemy != null)
                 {
-                    enemy.SwitchState(new PatrolState(enemy));
+                    enemy.SwitchState(enemy.CreateIdleState());
                 }
             }
 
