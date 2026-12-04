@@ -17,11 +17,16 @@ public class EnemyMover : MonoBehaviour
     [Tooltip("Считаем, что дошли, если до конца пути осталось меньше.")]
     [SerializeField] private float arriveThreshold = 0.05f;
 
+    [Tooltip("Если враг стоит вне NavMesh — в каком радиусе искать ближайшую точку сетки, чтобы поставить его туда.")]
+    [SerializeField] private float snapToNavMeshRadius = 3f;
+
     [Tooltip("Если агент почти не движется столько секунд — считаем, что застрял.")]
     [SerializeField] private float stuckTimeout = 0.5f;
 
     private NavMeshAgent _agent;
     private NavMeshPath _path;
+
+    private bool _warnedNoNavMesh;
 
     private Vector3 _lastPosition;
     private float _stuckTimer;
@@ -36,6 +41,47 @@ public class EnemyMover : MonoBehaviour
         // Сами решаем, где остановиться (обрезанный путь), поэтому 0.
         _agent.stoppingDistance = 0f;
         _agent.autoBraking = true;
+    }
+
+    private void Start()
+    {
+        EnsureOnNavMesh();
+    }
+
+    /// <summary>
+    /// Если враг стоит чуть в стороне от сетки (у стены, в мебели, слишком высоко),
+    /// агент не может на неё встать. Переносим его на ближайшую точку NavMesh.
+    /// </summary>
+    public bool EnsureOnNavMesh()
+    {
+        if (_agent == null || !_agent.enabled)
+            return false;
+
+        if (_agent.isOnNavMesh)
+            return true;
+
+        // Ищем от точки «ног» (pivot минус Base Offset).
+        Vector3 feet = transform.position - Vector3.up * _agent.baseOffset;
+
+        if (NavMesh.SamplePosition(feet, out NavMeshHit hit, snapToNavMeshRadius, _agent.areaMask))
+        {
+            if (_agent.Warp(hit.position))
+            {
+                Debug.Log($"{name}: snapped to NavMesh ({Vector3.Distance(feet, hit.position):0.00} m).", this);
+                return true;
+            }
+        }
+
+        // Предупреждаем один раз, а не каждый кадр.
+        if (!_warnedNoNavMesh)
+        {
+            _warnedNoNavMesh = true;
+            Debug.LogWarning(
+                $"{name}: no NavMesh within {snapToNavMeshRadius} m of {feet}. " +
+                "Move the enemy onto the blue NavMesh area or re-bake.", this);
+        }
+
+        return false;
     }
 
     public void SetSpeed(float speed)
@@ -67,18 +113,37 @@ public class EnemyMover : MonoBehaviour
     /// </summary>
     public float MoveTowardsLimited(Vector3 target, float stopDistance, float maxDistance)
     {
-        if (!IsReady() || maxDistance <= 0f) return 0f;
+        if (maxDistance <= 0f) return 0f;
+
+        if (!IsReady())
+        {
+            Debug.LogWarning($"{name}: NavMeshAgent is not on the NavMesh — cannot move. " +
+                             "Check Base Offset / enemy position / baked NavMesh.", this);
+            return 0f;
+        }
 
         if (!SamplePosition(target, out Vector3 targetOnMesh))
+        {
+            Debug.LogWarning($"{name}: target {target} is not near the NavMesh (radius {sampleRadius}).", this);
             return 0f;
+        }
 
-        if (!NavMesh.CalculatePath(transform.position, targetOnMesh, _agent.areaMask, _path))
+        // Считаем путь от позиции агента НА NavMesh.
+        // transform.position выше сетки на Base Offset, и NavMesh.CalculatePath
+        // от такой точки путь не находит.
+        if (!_agent.CalculatePath(targetOnMesh, _path))
+        {
+            Debug.LogWarning($"{name}: path to target not found.", this);
             return 0f;
+        }
 
         // Частичный путь (цель недостижима) тоже используем —
         // враг подойдёт как можно ближе.
         if (_path.status == NavMeshPathStatus.PathInvalid || _path.corners.Length < 2)
+        {
+            Debug.LogWarning($"{name}: path is invalid ({_path.status}).", this);
             return 0f;
+        }
 
         float pathLength = GetPathLength(_path.corners);
         float travel = Mathf.Min(maxDistance, pathLength - stopDistance);
@@ -144,7 +209,10 @@ public class EnemyMover : MonoBehaviour
 
     private bool IsReady()
     {
-        return _agent != null && _agent.enabled && _agent.isOnNavMesh;
+        if (_agent == null || !_agent.enabled)
+            return false;
+
+        return _agent.isOnNavMesh || EnsureOnNavMesh();
     }
 
     private void ResetStuck()

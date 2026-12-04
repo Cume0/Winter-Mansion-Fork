@@ -40,9 +40,11 @@ public class EnemyStandUp : MonoBehaviour
 
         IsLying = _startsLying;
 
-        // Пока лежит — агент не должен разворачивать его в вертикаль.
+        // Пока лежит — агент полностью выключен.
+        // Включённый NavMeshAgent сам ставит объект на сетку (Y по Base Offset)
+        // и выравнивает его «вверх» (updateUpAxis) — враг вставал бы сразу.
         if (IsLying && _agent != null)
-            _agent.updateRotation = false;
+            _agent.enabled = false;
     }
 
 
@@ -77,8 +79,12 @@ public class EnemyStandUp : MonoBehaviour
         transform.rotation = to;
 
 
+        // Встал — возвращаем агента, он сам поставит врага на NavMesh.
         if (_agent != null)
-            _agent.updateRotation = true;
+        {
+            _agent.enabled = true;
+            GetComponent<EnemyMover>()?.EnsureOnNavMesh();
+        }
 
         IsLying = false;
         IsStandingUp = false;

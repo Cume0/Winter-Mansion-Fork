@@ -26,8 +26,15 @@ public class EnemyController : EntityController
     // Необязательный: есть только у лежащих врагов.
     public EnemyStandUp StandUp { get; private set; }
 
-    private void Awake()
+    [Header("Debug")]
+    [Tooltip("Текущее состояние (только для просмотра в инспекторе).")]
+    [SerializeField] private string currentStateName;
+
+    protected override void Awake()
     {
+        // Важно: EntityController.Awake заполняет HP из CharSheet.
+        base.Awake();
+
         Mover = GetComponent<EnemyMover>();
         StandUp = GetComponent<EnemyStandUp>();
 
@@ -70,6 +77,8 @@ public class EnemyController : EntityController
         }
 
         currentState = newState;
+        currentStateName = newState != null ? newState.GetType().Name : "None";
+        Debug.Log($"{name}: state -> {currentStateName}", this);
 
         if (currentState != null)
         {
