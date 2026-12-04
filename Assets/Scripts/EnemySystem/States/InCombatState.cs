@@ -29,8 +29,15 @@ public class InCombatState : IEnemyState
 
     public void Exit()
     {
-        CombatManager.Instance.OnTurnStarted -= HandleTurnStarted;
-        CombatManager.Instance.OnTurnEnded -= HandleTurnEnded;
+        if (CombatManager.Instance != null)
+        {
+            CombatManager.Instance.OnTurnStarted -= HandleTurnStarted;
+            CombatManager.Instance.OnTurnEnded -= HandleTurnEnded;
+        }
+
+        // Враг больше не находится в боевом состоянии.
+        isMyTurn = false;
+        turnEnding = false;
     }
 
     // ---------- ЛОГИКА ХОДА (каждый кадр, пока ход мой) ----------
@@ -41,12 +48,13 @@ public class InCombatState : IEnemyState
 
         if (InAttackRange())
         {
-            Attack();
+            if (me.CanCast) Attack();   // атакует, только если ему не запрещено
             EndTurnLater();
             return;
         }
 
-        if (!me.hasMovement)
+        // идти нельзя: нет метров или есть запрет на движение
+        if (!me.CanMove)
         {
             EndTurnLater();
             return;
@@ -107,10 +115,12 @@ public class InCombatState : IEnemyState
 
     private void HandleTurnStarted(Combatant c)
     {
-        if (c != me) return;    // чужой ход нас не касается
+        if (c != me) return;
+
+        if (me.IsStunned) return;   // оглушён: не ходим вообще, ход пропустит CombatManager
 
         isMyTurn = true;
-        turnEnding = false;     // новый ход: можно снова планировать конец
+        turnEnding = false;
     }
 
     private void HandleTurnEnded(Combatant c)

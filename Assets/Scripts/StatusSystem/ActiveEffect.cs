@@ -22,7 +22,7 @@ public class ActiveEffect
 
     public void AddRounds()
     {
-        roundsLeft += data.durationRounds;
+        roundsLeft = data.durationRounds;
     }
 
     public void DropRounds()

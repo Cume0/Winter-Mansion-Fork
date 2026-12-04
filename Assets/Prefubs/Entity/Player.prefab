@@ -48,6 +48,7 @@ GameObject:
   - component: {fileID: 8699938140142289494}
   - component: {fileID: 295772169827412733}
   - component: {fileID: -1689142992372332232}
+  - component: {fileID: -2071035667700849673}
   m_Layer: 0
   m_Name: Player
   m_TagString: Interactable
@@ -229,3 +230,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0075c0be41345214d895c8d10480eeda, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatusHolder
+  activeEffects: []
+--- !u!114 &-2071035667700849673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6331972270958608311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9312ac90001967f49ac670c7933d6bc6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeathSequenceController
+  _healthSource: {fileID: 0}
+  _playerController: {fileID: 0}
+  _globalVolume: {fileID: 0}
+  _vignetteDuration: 2
+  _finalVignetteIntensity: 0.9
+  _finalVignetteSmoothness: 0.9
+  _accelerationPower: 2
+  _heartbeatClip: {fileID: 8300000, guid: 2bf0d744ba609ce47bf78120c13335c3, type: 3}
+  _heartbeatMaxVolume: 0.9
+  _heartbeatStartPitch: 0.9
+  _heartbeatEndPitch: 1.4
+  _ambienceVolumeAtEnd: 0.035
+  _heartbeatFadeOutDuration: 0.25
+  _gameOverFont: {fileID: 0}
+  _mainMenuSceneName: Main
+  _blackFadeDuration: 0.2
+  _gameOverFadeDuration: 0.4

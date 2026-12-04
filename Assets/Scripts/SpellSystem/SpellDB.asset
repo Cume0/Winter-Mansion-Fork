@@ -19,6 +19,10 @@ MonoBehaviour:
     spell: {fileID: 11400000, guid: a0db84a77b92691439ce3c3d78cef402, type: 2}
   - sequence: 000000000300000003000000
     spell: {fileID: 11400000, guid: 7713897e97de26743aa92c5f7413f386, type: 2}
-  - sequence: 030000000300000003000000
+  - sequence: 030000000200000001000000
     spell: {fileID: 11400000, guid: d7258cf7c39d32d429ab5010736d99bc, type: 2}
+  - sequence: 010000000100000002000000
+    spell: {fileID: 11400000, guid: cd045e039da06504b8bb521703e3a9a9, type: 2}
+  - sequence: 030000000300000000000000
+    spell: {fileID: 11400000, guid: d74e0801c8b69e349957ba50d90c9d4e, type: 2}
   wildMagicPool: []

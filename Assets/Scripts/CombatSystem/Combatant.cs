@@ -5,6 +5,12 @@ public class Combatant : MonoBehaviour
     private IHealth _health;
     private IStats _stats;
 
+    private StatusHolder _status;
+
+    public bool IsStunned => _status != null && _status.Has(StatusFlags.SkipTurn);
+    public bool CanMove  => hasMovement && (_status == null || !_status.Has(StatusFlags.CannotMove));
+    public bool CanCast  => hasAction   && (_status == null || !_status.Has(StatusFlags.CannotCast));
+
     public int initiative;
     public bool hasAction;
     public bool hasMovement;
@@ -21,10 +27,14 @@ public class Combatant : MonoBehaviour
     {
         _health = health;
         _stats = stats;
+        _status = GetComponent<StatusHolder>();
         isPlayer = playerControlled;
         isAlive = true;
         ResetTurn();
     }
+
+    public void TickTurnStart() => _status?.TickTurnStart();
+    public void TickTurnEnd()   => _status?.TickTurnEnd();
 
     public void ResetTurn()
     {

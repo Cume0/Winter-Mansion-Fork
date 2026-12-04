@@ -19,7 +19,19 @@ public abstract class EntityController : MonoBehaviour, IHealth, IStats
         // characterSheet = Instantiate(characterSheet);
     }
 
+    // удар или заклинание: может начать бой (аггро добавляет override у врага)
     public virtual void TakeDamage(int amount)
+    {
+        ApplyDamage(amount);
+    }
+
+    // урон от эффектов (яд и т.п.): боя не начинает
+    public void TakeEffectDamage(int amount)
+    {
+        ApplyDamage(amount);
+    }
+
+    private void ApplyDamage(int amount)
     {
         _currentHP = Mathf.Max(0, GetHealth() - amount);
         NotifyHealthChanged();
