@@ -13,11 +13,16 @@ MonoBehaviour:
   m_Name: Damage
   m_EditorClassIdentifier: Assembly-CSharp::SpellData
   spellName: Disrespect
-  effectPrefab: {fileID: 0}
-  effectType: 1
+  effectPrefab: {fileID: 2254430669519121405, guid: e0244f417ae5ea24182475e502ef5a73, type: 3}
+  effectType: 33
   scopeType: 2
+  statusEffect: {fileID: 0}
   min_value: 3
   max_value: 6
   range: 10
   duration: 0
   energyCost: 0
+  chainMaxTargets: 3
+  chainRange: 5
+  chainDamageMultiplier: 0.75
+  chainRequiresLineOfSight: 1
