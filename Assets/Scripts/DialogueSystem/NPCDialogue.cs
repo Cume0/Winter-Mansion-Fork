@@ -27,6 +27,12 @@ public class NPCDialogue : MonoBehaviour, IInteractable
     [Tooltip("If the player walks further than this from the NPC the conversation ends. 0 = never.")]
     [SerializeField] private float endDistance = 6f;
 
+    [Header("Player facing")]
+    [Tooltip("Turn the player to face this NPC while the conversation lasts.")]
+    [SerializeField] private bool playerFacesNpc = true;
+    [Tooltip("Used only when the player has no CharacterAnimator (degrees per second).")]
+    [SerializeField] private float playerTurnSpeed = 540f;
+
     public string InteractionPrompt => prompt;
 
     // How many conversations have been started with this NPC. Not saved: it resets when the scene reloads.
@@ -36,6 +42,8 @@ public class NPCDialogue : MonoBehaviour, IInteractable
     private bool isTalking;
     private int timesTalked;
     private NPCTalkApproach approach; // optional companion that walks the player over and turns the NPC
+    private CharacterAnimator talkerAnimator; // turns the player's model; null = rotate the player itself
+    private Rigidbody talkerBody;
 
     private void Awake()
     {
@@ -56,7 +64,7 @@ public class NPCDialogue : MonoBehaviour, IInteractable
         string dialogueId = PickDialogueId();
 
         Transform anchor = bubbleAnchor != null ? bubbleAnchor : transform;
-        talker = interactor != null ? interactor.transform : null;
+        talker = FindPlayerRoot(interactor);
         isTalking = true;
 
         if (!manager.StartDialogue(dialogueId, anchor, OnDialogueEnded))
@@ -67,6 +75,8 @@ public class NPCDialogue : MonoBehaviour, IInteractable
         }
 
         timesTalked++;
+
+        StartFacing();
 
         // Only start the walk if the dialogue is still running, so one that ends instantly can't leave the player walking.
         if (approach != null && manager.IsActive) approach.Begin(talker);
@@ -92,6 +102,57 @@ public class NPCDialogue : MonoBehaviour, IInteractable
         return null;
     }
 
+    // =========================================
+    // PLAYER FACING
+    // =========================================
+
+    // The Interactor may sit on a child object — use the player's root (with PlayerController) if there is one.
+    private static Transform FindPlayerRoot(Interactor interactor)
+    {
+        if (interactor == null) return null;
+
+        PlayerController player = interactor.GetComponentInParent<PlayerController>();
+        return player != null ? player.transform : interactor.transform;
+    }
+
+    private void StartFacing()
+    {
+        talkerAnimator = null;
+        talkerBody = null;
+
+        // The dialogue may have already ended inside StartDialogue (e.g. empty sequence).
+        if (!playerFacesNpc || !isTalking || talker == null) return;
+
+        talkerAnimator = talker.GetComponentInChildren<CharacterAnimator>();
+        talkerBody = talker.GetComponent<Rigidbody>();
+
+        if (talkerAnimator != null)
+            talkerAnimator.SetLookTarget(transform);
+    }
+
+    private void StopFacing()
+    {
+        if (talkerAnimator != null)
+            talkerAnimator.ClearLookTarget(transform);
+
+        talkerAnimator = null;
+        talkerBody = null;
+    }
+
+    private void TurnPlayerTowardsNpc()
+    {
+        Vector3 toNpc = transform.position - talker.position;
+        toNpc.y = 0f; // turn left and right only
+        if (toNpc.sqrMagnitude < 0.0001f) return;
+
+        Quaternion target = Quaternion.LookRotation(toNpc.normalized, Vector3.up);
+        Quaternion rotation = Quaternion.RotateTowards(talker.rotation, target, playerTurnSpeed * Time.deltaTime);
+
+        // Rigidbody rotation is frozen for physics, but we can still set it directly.
+        if (talkerBody != null) talkerBody.rotation = rotation;
+        talker.rotation = rotation;
+    }
+
     // Right-click the component header in play mode to test the first-meeting dialogue again.
     [ContextMenu("Reset Talk Count")]
     private void ResetTalkCount()
@@ -101,7 +162,12 @@ public class NPCDialogue : MonoBehaviour, IInteractable
 
     private void Update()
     {
-        if (!isTalking || endDistance <= 0f || talker == null) return;
+        if (!isTalking || talker == null) return;
+
+        // No CharacterAnimator on the player — turn the player object itself.
+        if (playerFacesNpc && talkerAnimator == null) TurnPlayerTowardsNpc();
+
+        if (endDistance <= 0f) return;
 
         if ((talker.position - transform.position).sqrMagnitude > endDistance * endDistance)
         {
@@ -111,6 +177,8 @@ public class NPCDialogue : MonoBehaviour, IInteractable
 
     private void OnDialogueEnded()
     {
+        StopFacing();
+
         isTalking = false;
         talker = null;
         if (approach != null) approach.End();

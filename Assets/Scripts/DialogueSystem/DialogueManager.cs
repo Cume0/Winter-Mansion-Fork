@@ -461,7 +461,7 @@ public class DialogueManager : MonoBehaviour
             bubble = Instantiate(bubblePrefab, bubbleRoot);
         }
 
-        bubble.transform.SetAsLastSibling(); // newest draws on top
+        bubble.transform.SetAsFirstSibling(); // newest draws on top
         return bubble;
     }
 

@@ -10,6 +10,13 @@ public class CombatUI : MonoBehaviour
     [SerializeField] private GameObject cardSlotPrefab;
     [SerializeField] private float dropStagger = 0.12f; // пауза между карточками
     [SerializeField] private RawImage actionIndicator;
+
+    [Header("Action Indicator Textures")]
+    [Tooltip("Действие доступно. Пусто — берётся текстура, которая стоит на Action Indicator в сцене.")]
+    [SerializeField] private Texture actionAvailableTexture;
+    [Tooltip("Действие потрачено. Пусто — вместо смены текстуры индикатор станет полупрозрачным.")]
+    [SerializeField] private Texture actionUsedTexture;
+    [SerializeField, Range(0f, 1f)] private float usedAlphaFallback = 0.5f;
     [SerializeField] private Slider movementSlider;
     [SerializeField] private Button endTurnButton;
 
@@ -20,6 +27,10 @@ public class CombatUI : MonoBehaviour
 
     private void Start()
     {
+        // Изначальная текстура индикатора — та, что выставлена в сцене.
+        if (actionAvailableTexture == null && actionIndicator != null)
+            actionAvailableTexture = actionIndicator.texture;
+
         CombatManager.Instance.OnTurnStarted += HandleTurnStarted;
         CombatManager.Instance.OnTurnEnded += HandleTurnEnded;
         CombatManager.Instance.OnCombatStarted += HandleCombatStarted;
@@ -170,11 +181,33 @@ public class CombatUI : MonoBehaviour
     {
         if (playerCombatant == null) return;
 
-        Color col = actionIndicator.color;
-        col.a = playerCombatant.hasAction ? 1f : 0.5f;
-        actionIndicator.color = col;
+        UpdateActionIndicator(playerCombatant.hasAction);
 
         movementSlider.value = playerCombatant.remainingMovement / Combatant.MovementPerTurn;
+    }
+
+    // Действие доступно — изначальная текстура; потрачено — текстура «использовано».
+    // В начале следующего хода hasAction снова true (Combatant.ResetTurn),
+    // и HandleTurnStarted → UpdateUI возвращает изначальную текстуру.
+    private void UpdateActionIndicator(bool hasAction)
+    {
+        if (actionIndicator == null) return;
+
+        Color col = actionIndicator.color;
+
+        if (actionUsedTexture != null)
+        {
+            actionIndicator.texture = hasAction ? actionAvailableTexture : actionUsedTexture;
+            col.a = 1f;
+        }
+        else
+        {
+            // Запасной вариант, если вторая текстура не назначена.
+            actionIndicator.texture = actionAvailableTexture;
+            col.a = hasAction ? 1f : usedAlphaFallback;
+        }
+
+        actionIndicator.color = col;
     }
 
     private void ClearCards()

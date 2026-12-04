@@ -185,8 +185,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MusicController
   spellDB: {fileID: 11400000, guid: 5bd82028483282343bfc40b22f05a131, type: 2}
   spellTargeting: {fileID: 295772169827412733}
-  waitTime: 0.6
   arrowsUI: {fileID: 0}
+  noteUp: {fileID: 0}
+  noteDown: {fileID: 0}
+  noteLeft: {fileID: 0}
+  noteRight: {fileID: 0}
+  noteVolume: 1
+  waitTime: 0.6
 --- !u!114 &8699938140142289494
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -287,7 +292,7 @@ MonoBehaviour:
   _moveAnimSpeedClamp: {x: 0.5, y: 2}
   _speedSmoothTime: 0.08
   _faceMovement: 1
-  _turnSpeed: 3600
+  _turnSpeed: 7200
   _playHitOnDamage: 1
   _playCastOnSpell: 1
 --- !u!54 &6909993055258173942
