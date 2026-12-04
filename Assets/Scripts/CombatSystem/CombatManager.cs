@@ -32,6 +32,22 @@ public class CombatManager : MonoBehaviour
             return;
         }
         Instance = this;
+
+        // Статические поля переживают перезагрузку сцены.
+        // Если игрок умер посреди боя и сцена перезапустилась,
+        // combatActive остался бы true — и новые враги навсегда
+        // застревали бы в pending, не получая ходов.
+        combatActive = false;
+        currentCombatant = null;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance != this) return;
+
+        Instance = null;
+        combatActive = false;
+        currentCombatant = null;
     }
 
     // ---------- ВХОД В БОЙ ----------

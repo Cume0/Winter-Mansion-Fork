@@ -23,6 +23,13 @@ public class Interactor : MonoBehaviour
         if (interactionPoint == null)
             return;
         
+        // Туториал может запретить взаимодействие.
+        if (InputModeController.Instance != null && !InputModeController.Instance.IsActionAllowed("Interact"))
+        {
+            hoverController?.ClearOutlines(this);
+            return;
+        }
+
         numFoundColliders = Physics.OverlapSphereNonAlloc(
             interactionPoint.position, 
             interactionRadius, 

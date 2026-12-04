@@ -6,23 +6,31 @@ public class InCombatState : IEnemyState
     private const float Epsilon = 0.001f;
     private const int AttackDamage = 5;        // урон одной атаки
     private const float EndTurnDelay = 1f;     // пауза перед концом хода, чтобы игрок успел увидеть удар
+    private const float StopRangeFactor = 0.9f; // останавливаемся чуть ближе дистанции атаки, чтобы точно попасть
 
     private readonly EnemyController enemy;
     private readonly Transform player;
 
+    private readonly EnemyMover mover;
+
     private Combatant me;        // моя «карточка» в бою (хранит действие и остаток движения)
     private bool isMyTurn;       // сейчас ходит именно этот враг
     private bool turnEnding;     // конец хода уже запланирован, повторно не планировать
+    private bool isMoving;       // агент сейчас идёт по запланированному пути
+    private bool movedThisTurn;  // путь в этом ходу уже строили (второй раз не строим)
 
     public InCombatState(EnemyController controller)
     {
         enemy = controller;
         player = controller.player;
+        mover = controller.Mover;
     }
 
     public void Enter()
     {
         me = enemy.GetComponent<Combatant>();   // к этому моменту Combatant уже добавлен врагу
+        mover?.Stop();                          // прекращаем патрульное движение
+        mover?.SetSpeed(enemy.speed);
         CombatManager.Instance.OnTurnStarted += HandleTurnStarted;
         CombatManager.Instance.OnTurnEnded += HandleTurnEnded;
     }
@@ -36,6 +44,7 @@ public class InCombatState : IEnemyState
         }
 
         // Враг больше не находится в боевом состоянии.
+        StopMoving();
         isMyTurn = false;
         turnEnding = false;
     }
@@ -46,6 +55,21 @@ public class InCombatState : IEnemyState
     {
         if (!isMyTurn || turnEnding) return;
 
+        // Лежащий враг тратит первый ход на то, чтобы встать.
+        if (enemy.StandUp != null && enemy.StandUp.IsLying)
+        {
+            turnEnding = true;
+            enemy.StartCoroutine(StandUpThenEndTurn());
+            return;
+        }
+
+        // Пока идём — списываем пройденные метры и ждём конца пути.
+        if (isMoving)
+        {
+            UpdateMovement();
+            return;
+        }
+
         if (InAttackRange())
         {
             if (me.CanCast) Attack();   // атакует, только если ему не запрещено
@@ -53,14 +77,15 @@ public class InCombatState : IEnemyState
             return;
         }
 
-        // идти нельзя: нет метров или есть запрет на движение
-        if (!me.CanMove)
+        // идти нельзя: нет метров, есть запрет на движение
+        // или уже сходили в этом ходу и всё равно не достаём
+        if (!me.CanMove || movedThisTurn || mover == null)
         {
             EndTurnLater();
             return;
         }
 
-        MoveTowardsPlayer();
+        StartMoveTowardsPlayer();
     }
 
     private bool InAttackRange()
@@ -70,36 +95,49 @@ public class InCombatState : IEnemyState
             player.position
         );
 
-        return distance <= enemy.attackRange + Epsilon;
+        if (distance > enemy.attackRange + Epsilon)
+            return false;
+
+        return enemy.HasLineOfSight(player);   // не бьём сквозь стены
     }
 
-    private void MoveTowardsPlayer()
+    private void StartMoveTowardsPlayer()
     {
-        Vector3 toPlayer = player.position - enemy.transform.position;
-        float distance = toPlayer.magnitude;
+        movedThisTurn = true;
 
-        float distanceToAttackRange = distance - enemy.attackRange;
-
-        if (distanceToAttackRange <= 0.001f)
-        {
-            return;
-        }
-
-        float step = Mathf.Min(
-            enemy.speed * Time.deltaTime,
-            distanceToAttackRange,
+        float planned = mover.MoveTowardsLimited(
+            player.position,
+            enemy.attackRange * StopRangeFactor,
             me.remainingMovement
         );
 
-        if (step <= 0.001f)
+        if (planned <= Epsilon)
         {
-            EndTurnLater();
+            EndTurnLater();     // пути нет или уже стоим вплотную
             return;
         }
 
-        enemy.transform.position += toPlayer.normalized * step;
+        isMoving = true;
+    }
 
-        me.UseMovement(step);
+    private void UpdateMovement()
+    {
+        float traveled = mover.ConsumeTraveledDistance();
+        if (traveled > 0f)
+            me.UseMovement(Mathf.Min(traveled, me.remainingMovement));
+
+        // Дошли до конца пути, застряли, кончились метры или наложили запрет.
+        if (mover.HasArrived() || !me.CanMove)
+        {
+            StopMoving();
+            // В следующем кадре Update снова проверит дистанцию атаки.
+        }
+    }
+
+    private void StopMoving()
+    {
+        isMoving = false;
+        mover?.Stop();
     }
 
     private void Attack()
@@ -121,12 +159,15 @@ public class InCombatState : IEnemyState
 
         isMyTurn = true;
         turnEnding = false;
+        isMoving = false;
+        movedThisTurn = false;
     }
 
     private void HandleTurnEnded(Combatant c)
     {
         if (c != me) return;
 
+        StopMoving();
         isMyTurn = false;
     }
 
@@ -135,6 +176,17 @@ public class InCombatState : IEnemyState
         turnEnding = true;
         enemy.StartCoroutine(EndTurnAfterDelay());
         
+    }
+
+    private IEnumerator StandUpThenEndTurn()
+    {
+        yield return enemy.StandUp.StandUp(player);
+
+        // за время подъёма ход мог закончиться по другой причине (смерть, конец боя)
+        if (isMyTurn && CombatManager.combatActive)
+        {
+            CombatManager.Instance.EndTurn();
+        }
     }
 
     private IEnumerator EndTurnAfterDelay()

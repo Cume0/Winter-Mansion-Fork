@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -10,6 +11,32 @@ public class InputModeController : MonoBehaviour
     public event System.Action<InputMode> OnModeChanged;
 
     private InputActionMap mainMap, musicMap, targetingMap;
+
+    // Ограничение (туториал): в режиме Explore работают только эти действия карты Main.
+    // null — ограничения нет.
+    private HashSet<string> allowedMainActions;
+
+    public bool IsRestricted => allowedMainActions != null;
+
+    /// <summary>Разрешено ли действие карты Main (например "Interact", "Move").</summary>
+    public bool IsActionAllowed(string actionName)
+    {
+        return allowedMainActions == null || allowedMainActions.Contains(actionName);
+    }
+
+    /// <summary>Оставить в карте Main только указанные действия.</summary>
+    public void SetRestriction(IEnumerable<string> allowedActions)
+    {
+        allowedMainActions = new HashSet<string>(allowedActions);
+        SetMode(Mode);
+    }
+
+    /// <summary>Снять ограничение — снова работают все действия.</summary>
+    public void ClearRestriction()
+    {
+        allowedMainActions = null;
+        SetMode(Mode);
+    }
 
     private void Awake()
     {
@@ -41,7 +68,7 @@ public class InputModeController : MonoBehaviour
 
         switch (mode)
         {
-            case InputMode.Explore:   mainMap.Enable(); break;
+            case InputMode.Explore:   EnableMainMap(); break;
             case InputMode.Music:     musicMap.Enable(); break;
             case InputMode.Targeting: targetingMap?.Enable(); break;
             case InputMode.Locked:    break; // ничего не включено
@@ -49,5 +76,18 @@ public class InputModeController : MonoBehaviour
         
 
         OnModeChanged?.Invoke(mode);
+    }
+
+    private void EnableMainMap()
+    {
+        mainMap.Enable();
+
+        if (allowedMainActions == null) return;
+
+        foreach (InputAction action in mainMap.actions)
+        {
+            if (!allowedMainActions.Contains(action.name))
+                action.Disable();
+        }
     }
 }
