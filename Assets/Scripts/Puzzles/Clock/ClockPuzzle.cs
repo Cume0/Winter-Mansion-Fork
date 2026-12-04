@@ -32,6 +32,25 @@ public class ClockPuzzle : MonoBehaviour
 
     [SerializeField] private TMP_Text _hintText;
 
+    [Tooltip("Показывать время в том же полудне, что и ответ: при ответе 14:32 стрелки на 3:24 покажут 15:24.")]
+    [SerializeField] private bool _matchTargetHalfOfDay = true;
+
+
+    // =========================================
+    // SOLVED FEEDBACK
+    // =========================================
+
+    [Header("Solved Feedback")]
+
+    [SerializeField] private string _hintMessage = "Выставь правильное время";
+
+    [SerializeField] private string _solvedMessage = "Верно! Механизм щёлкнул...";
+
+    [SerializeField] private Color _solvedColor = new Color(0.55f, 1f, 0.6f, 1f);
+
+    [Tooltip("Сколько секунд показывать сообщение об успехе перед закрытием часов.")]
+    [SerializeField, Min(0f)] private float _solvedDisplayTime = 2f;
+
 
     // =========================================
     // CLOCK HANDS
@@ -166,7 +185,7 @@ public class ClockPuzzle : MonoBehaviour
 
         if (_hintText != null)
         {
-            _hintText.text = "Set the correct time";
+            _hintText.text = _hintMessage;
         }
     }
 
@@ -186,6 +205,42 @@ public class ClockPuzzle : MonoBehaviour
         {
             ClosePuzzle();
         }
+    }
+
+
+    // =========================================
+    // LIVE TIME TEXT
+    // =========================================
+
+    // Каждый кадр, пока часы открыты, текст показывает время
+    // ровно по текущему положению стрелок — в том числе во время вращения.
+
+    private void LateUpdate()
+    {
+        if (_timeText == null ||
+            _isSolved ||
+            _hourHand == null ||
+            _minuteHand == null ||
+            _clockPanel == null ||
+            !_clockPanel.activeInHierarchy)
+        {
+            return;
+        }
+
+        GetTimeFromHands(out int hour, out int minute);
+
+        _timeText.text = FormatTime(hour, minute);
+    }
+
+
+    // Время по углам стрелок (0° = 12 часов, по часовой).
+    private void GetTimeFromHands(out int hour, out int minute)
+    {
+        // Минутная: 6° на минуту.
+        minute = Mathf.FloorToInt(_minuteHand.ClockwiseAngle / 6f + 0.001f) % 60;
+
+        // Часовая: 30° на час (между отметками стрелка плавно идёт вместе с минутами).
+        hour = Mathf.FloorToInt(_hourHand.ClockwiseAngle / 30f + 0.001f) % 12;
     }
 
 
@@ -216,6 +271,10 @@ public class ClockPuzzle : MonoBehaviour
 
             return;
         }
+
+
+        WarnIfTextOutsidePanel(_timeText, "Time Text");
+        WarnIfTextOutsidePanel(_hintText, "Hint Text");
 
 
         // Сохраняем предыдущий режим управления.
@@ -628,8 +687,7 @@ public class ClockPuzzle : MonoBehaviour
         }
 
 
-        _timeText.text =
-            $"{previewHour:00}:{previewMinute:00}";
+        _timeText.text = FormatTime(previewHour, previewMinute);
     }
 
 
@@ -643,8 +701,37 @@ public class ClockPuzzle : MonoBehaviour
             return;
 
 
-        _timeText.text =
-            $"{_currentHour:00}:{_currentMinute:00}";
+        _timeText.text = FormatTime(_currentHour, _currentMinute);
+    }
+
+
+    // Часы на циферблате 12-часовые (0..11).
+    // Для отображения переводим в тот же полудень, что и правильный ответ.
+    private string FormatTime(int hour12, int minute)
+    {
+        int hour = hour12;
+
+        if (_matchTargetHalfOfDay && _targetHour >= 12)
+            hour += 12;
+
+        return $"{hour:00}:{minute:00}";
+    }
+
+
+    // Текст должен лежать внутри панели часов — иначе его не видно.
+    private void WarnIfTextOutsidePanel(TMP_Text text, string fieldName)
+    {
+        if (text == null || _clockPanel == null)
+            return;
+
+        if (!text.transform.IsChildOf(_clockPanel.transform))
+        {
+            Debug.LogWarning(
+                $"ClockPuzzle: '{fieldName}' points to '{text.name}', which is not inside the clock panel " +
+                $"('{_clockPanel.name}') — the player will not see it.",
+                text
+            );
+        }
     }
 
 
@@ -688,10 +775,7 @@ public class ClockPuzzle : MonoBehaviour
         _isTransitioning = true;
 
 
-        if (_hintText != null)
-        {
-            _hintText.text = "Correct! Puzzle solved.";
-        }
+        ShowSolvedFeedback();
 
 
         // Вызываем события, подключённые в Inspector.
@@ -701,6 +785,30 @@ public class ClockPuzzle : MonoBehaviour
 
 
         StartCoroutine(FinishPuzzle());
+    }
+
+
+    private void ShowSolvedFeedback()
+    {
+        // Время на часах подсвечиваем «правильным» цветом.
+        if (_timeText != null)
+        {
+            UpdateTimeText();
+            _timeText.color = _solvedColor;
+        }
+
+        // Сообщение — в Hint Text, а если его нет — под временем.
+        if (_hintText != null && _hintText != _timeText)
+        {
+            _hintText.text = _solvedMessage;
+            _hintText.color = _solvedColor;
+        }
+        else if (_timeText != null)
+        {
+            _timeText.text = FormatTime(_currentHour, _currentMinute) + System.Environment.NewLine + _solvedMessage;
+        }
+
+        Debug.Log("Clock puzzle solved!");
     }
 
 
@@ -733,6 +841,10 @@ public class ClockPuzzle : MonoBehaviour
 
             waitTime = _successSound.length;
         }
+
+
+        // Даём игроку прочитать сообщение об успехе.
+        waitTime = Mathf.Max(waitTime, _solvedDisplayTime);
 
 
         // Используем реальное время.

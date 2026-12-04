@@ -688,6 +688,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85153bf17bac65344936e6ca46332155, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatCardView
+  _playerCharSheet: {fileID: 11400000, guid: b3ceb1e0b1663464c9ac8b7b6547f8a5, type: 2}
+  _enemyCharSheet: {fileID: 11400000, guid: 8ce3ac1881ef7f34fb166e7ba183db6f, type: 2}
   background: {fileID: 8237072858767237990}
   group: {fileID: 8459015933030330504}
   playerColor: {r: 0.2, g: 0.2, b: 0.8, a: 1}

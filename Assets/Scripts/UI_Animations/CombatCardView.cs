@@ -5,6 +5,10 @@ using UnityEngine.UI;
 
 public class CombatCardView : MonoBehaviour
 {
+    [Header("CharSheets")]
+    [SerializeField] private CharSheet _playerCharSheet;
+    [SerializeField] private CharSheet _enemyCharSheet;
+    
     [SerializeField] private RawImage background;
     [SerializeField] private CanvasGroup group;
     [SerializeField] private Color playerColor = new Color(0.2f, 0.2f, 0.8f);
@@ -51,7 +55,8 @@ public class CombatCardView : MonoBehaviour
     {
         Combatant = c;
         baseColor = c.isPlayer ? playerColor : enemyColor;
-        background.color = baseColor;
+        background.color = Color.white;
+        background.texture = (c.isPlayer ? _playerCharSheet : _enemyCharSheet).CharSheetTexture;
         hpSlider.fillRect.GetComponent<Image>().color = c.isPlayer ? playerColor : enemyColor;
 
         entity = c.GetComponent<EntityController>();
