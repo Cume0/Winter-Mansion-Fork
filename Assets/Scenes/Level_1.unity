@@ -389,6 +389,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &17584340
 MonoBehaviour:
@@ -1072,6 +1073,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -1211,6 +1213,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &86243152
 MonoBehaviour:
@@ -1735,6 +1738,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &118335118
 MonoBehaviour:
@@ -2178,6 +2182,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -2594,6 +2599,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -3076,7 +3082,7 @@ MonoBehaviour:
   hitColor: {r: 1, g: 0, b: 0, a: 1}
 --- !u!120 &327649681
 LineRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -3122,6 +3128,7 @@ LineRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Positions:
   - {x: 0, y: 0, z: 0}
   - {x: 0, y: 0, z: 1}
@@ -3180,7 +3187,6 @@ LineRenderer:
     textureScale: {x: 1, y: 1}
     shadowBias: 0.5
     generateLightingData: 0
-  m_MaskInteraction: 0
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
@@ -3355,6 +3361,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 2
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -3670,6 +3677,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -3806,6 +3814,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -4017,6 +4026,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 2
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -4697,6 +4707,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -5286,6 +5297,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -5422,6 +5434,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -5616,6 +5629,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &605650160
 MeshFilter:
@@ -5735,6 +5749,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -6026,6 +6041,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -6604,6 +6620,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 2
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -6878,6 +6895,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -7033,6 +7051,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -7252,6 +7271,81 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &723663333
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 723663334}
+  - component: {fileID: 723663336}
+  - component: {fileID: 723663335}
+  m_Layer: 0
+  m_Name: Paper
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &723663334
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 723663333}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1446505674}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 674, y: 942}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &723663335
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 723663333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 93bac02575bcef74a9995193144aa897, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &723663336
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 723663333}
+  m_CullTransparentMesh: 1
 --- !u!1 &729214005
 GameObject:
   m_ObjectHideFlags: 0
@@ -7476,6 +7570,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &740314530
 MonoBehaviour:
@@ -8037,6 +8132,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -8206,14 +8302,14 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 831901240}
   m_Enabled: 1
-  serializedVersion: 11
+  serializedVersion: 12
   m_Type: 1
   m_Color: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
   m_Intensity: 1
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
-  m_CookieSize: 10
+  m_CookieSize2D: {x: 10, y: 10}
   m_Shadows:
     m_Type: 2
     m_Resolution: -1
@@ -8419,6 +8515,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -8670,6 +8767,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -8806,6 +8904,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -8945,6 +9044,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &891309678
 MonoBehaviour:
@@ -9342,6 +9442,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -9659,6 +9760,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &927378782
 MonoBehaviour:
@@ -10011,6 +10113,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -10288,6 +10391,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -10781,6 +10885,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -11063,6 +11168,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1033806877
 MeshFilter:
@@ -11114,21 +11220,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BookInteractable
   prompt: Read book
   bookReader: {fileID: 60079204}
-  title: "\u0414\u043D\u0435\u0432\u043D\u0438\u043A"
+  title: "\u041B\u044E\u0431\u0435\u0437\u043D\u044B\u0439 \u0434\u0440\u0443\u0433,"
   pages:
-  - "\u0417\u0438\u043C\u0430 \u043F\u0440\u0438\u0448\u043B\u0430 \u0432 \u043F\u043E\u043C\u0435\u0441\u0442\u044C\u0435
-    \u0440\u0430\u043D\u044C\u0448\u0435 \u043E\u0431\u044B\u0447\u043D\u043E\u0433\u043E.\n\n\u0421\u043B\u0443\u0433\u0438
-    \u0448\u0435\u043F\u0447\u0443\u0442\u0441\u044F, \u0447\u0442\u043E \u043F\u043E
-    \u043D\u043E\u0447\u0430\u043C \u0432 \u0432\u043E\u0441\u0442\u043E\u0447\u043D\u043E\u043C
-    \u043A\u0440\u044B\u043B\u0435 \u0441\u043B\u044B\u0448\u043D\u044B \u0448\u0430\u0433\u0438,
-    \u0445\u043E\u0442\u044F \u0434\u0432\u0435\u0440\u0438 \u0442\u0430\u043C \u0437\u0430\u043F\u0435\u0440\u0442\u044B
-    \u0443\u0436\u0435 \u043C\u043D\u043E\u0433\u043E \u043B\u0435\u0442."
-  - "\u0427\u0430\u0441\u044B \u0432 \u0445\u043E\u043B\u043B\u0435 \u0441\u043D\u043E\u0432\u0430
-    \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u043B\u0438\u0441\u044C.\n\n\u041E\u0442\u0435\u0446
-    \u0433\u043E\u0432\u043E\u0440\u0438\u043B, \u0447\u0442\u043E \u0438\u0445 \u043D\u0435\u043B\u044C\u0437\u044F
-    \u0442\u0440\u043E\u0433\u0430\u0442\u044C, \u043F\u043E\u043A\u0430 \u0441\u0442\u0440\u0435\u043B\u043A\u0438
-    \u043D\u0435 \u0443\u043A\u0430\u0436\u0443\u0442 \u043D\u0443\u0436\u043D\u043E\u0435
-    \u0432\u0440\u0435\u043C\u044F..."
+  - "\u0422\u0435, \u043A\u0442\u043E \u0436\u0438\u0432\u0451\u0442 \u043F\u043E\u0434
+    \u0432\u0430\u0448\u0435\u0439 \u043B\u0435\u0441\u0442\u043D\u0438\u0446\u0435\u0439,
+    \u043D\u0435 \u043B\u044E\u0431\u044F\u0442 \u0436\u0434\u0430\u0442\u044C, \u043D\u043E
+    \u0438 \u0442\u043E\u0440\u043E\u043F\u0438\u0442\u044C \u0432\u0430\u0441 \u043D\u0435
+    \u0441\u0442\u0430\u043D\u0443\u0442. \u041F\u0440\u0438\u0445\u043E\u0434\u0438\u0442\u0435
+    \u0432 \u0442\u0440\u0435\u0442\u044C\u0435\u043C \u0447\u0430\u0441\u0443 \u043D\u043E\u0447\u0438,
+    \u043A\u043E\u0433\u0434\u0430 \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439
+    \u0441\u0432\u0435\u0442 \u0432 \u0433\u0430\u043B\u0435\u0440\u0435\u0435 \u043F\u043E\u0433\u0430\u0441\u043D\u0435\u0442,
+    \u0430 \u0441\u0442\u0440\u0430\u0436\u0430 \u0437\u0430\u043A\u043E\u043D\u0447\u0438\u0442
+    \u0441\u0432\u043E\u0439 \u043A\u0440\u0443\u0433. \u041D\u0435 \u0432 \u0441\u0430\u043C\u044B\u0439
+    \u0435\u0433\u043E \u043A\u043E\u043D\u0435\u0446, \u0430 \u0447\u0443\u0442\u044C
+    \u043F\u043E\u0437\u0436\u0435, \u0447\u0442\u043E\u0431\u044B \u0448\u0430\u0433\u0438
+    \u0437\u0430\u0442\u0438\u0445\u043B\u0438. \u0414\u0432\u0435\u0440\u044C \u0432\u043D\u0438\u0437\u0443
+    \u0431\u0443\u0434\u0435\u0442 \u043E\u0442\u043A\u0440\u044B\u0442\u0430.\n\n\u0412\u0430\u0448\u0430
+    \u0442\u0435\u043D\u044C \u0432 \u043F\u043E\u0434\u0432\u0430\u043B\u0435."
 --- !u!1 &1037365444
 GameObject:
   m_ObjectHideFlags: 0
@@ -11433,6 +11541,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -11572,6 +11681,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &1068155177
 MonoBehaviour:
@@ -11925,6 +12035,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -12001,10 +12112,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BookInteractable
   prompt: Read book
   bookReader: {fileID: 60079204}
-  title: "\u0414\u043D\u0435\u0432\u043D\u0438\u043A"
+  title: "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A"
   pages:
-  - "\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424\u0424"
-  - "\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423\u0423..\u044E..............................................................."
+  - "\u0415\u0441\u043B\u0438 \u0441\u043F\u0440\u043E\u0441\u044F\u0442, \u0433\u0434\u0435
+    \u044F \u0431\u044B\u043B: \u0433\u0440\u0430\u0444 \u0441 \u0433\u0440\u0430\u0444\u0438\u043D\u0435\u0439
+    \u0432\u0441\u044E \u043D\u043E\u0447\u044C \u043D\u0430 \u0432\u0438\u0434\u0443.
+    \u041E\u043D \u0434\u043E \u043F\u043E\u043B\u043E\u0432\u0438\u043D\u044B \u0442\u0440\u0435\u0442\u044C\u0435\u0433\u043E
+    \u043E\u0431\u0445\u043E\u0434\u0438\u0442 \u0433\u0430\u043B\u0435\u0440\u0435\u044E
+    \u0441 \u043A\u0430\u0440\u0430\u0443\u043B\u043E\u043C, \u043E\u043D\u0430 \u0436\u0434\u0451\u0442
+    \u0435\u0433\u043E \u0432 \u0441\u043F\u0430\u043B\u044C\u043D\u0435 \u0438 \u043D\u0435
+    \u043B\u043E\u0436\u0438\u0442\u0441\u044F, \u043F\u043E\u043A\u0430 \u043E\u043D
+    \u043D\u0435 \u0432\u0435\u0440\u043D\u0451\u0442\u0441\u044F. \u041F\u043E\u0442\u043E\u043C
+    \u0435\u0449\u0451 \u0434\u0432\u0435 \u043C\u0438\u043D\u0443\u0442\u044B \u0443
+    \u0437\u0430\u043F\u0435\u0440\u0442\u043E\u0439 \u0434\u0432\u0435\u0440\u0438,
+    \u0438 \u043E\u0431 \u044D\u0442\u043E\u043C \u0441\u043A\u0430\u0436\u0435\u0442
+    \u043B\u044E\u0431\u043E\u0439 \u0441\u043B\u0443\u0433\u0430. \u042D\u0442\u0438
+    \u043C\u0438\u043D\u0443\u0442\u044B \u0438 \u0435\u0441\u0442\u044C \u043C\u043E\u0451
+    \u0432\u0440\u0435\u043C\u044F. \u041D\u0438 \u043F\u044F\u0442\u044C\u044E \u0440\u0430\u043D\u044C\u0448\u0435,
+    \u043D\u0438 \u043F\u044F\u0442\u044C\u044E \u043F\u043E\u0437\u0436\u0435."
 --- !u!114 &1079482594
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12086,6 +12211,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1079482597
 MeshFilter:
@@ -12756,6 +12882,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &1146880921
 MonoBehaviour:
@@ -13089,6 +13216,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -13247,6 +13375,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &1194040546
 MonoBehaviour:
@@ -13679,6 +13808,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 2
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -14562,6 +14692,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &1304432266
 MonoBehaviour:
@@ -15071,6 +15202,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -15286,6 +15418,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &1318956573
 MonoBehaviour:
@@ -16175,6 +16308,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 723663334}
   - {fileID: 2102959757}
   - {fileID: 1726929629}
   - {fileID: 559024000}
@@ -16519,6 +16653,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -16682,6 +16817,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1493180278
 MeshFilter:
@@ -16880,6 +17016,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 2
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -17292,6 +17429,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -17428,6 +17566,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -17639,6 +17778,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -18252,6 +18392,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -18574,6 +18715,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1668552388
 MeshFilter:
@@ -19377,8 +19519,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -19406,6 +19548,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -19433,7 +19576,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 453.54895, y: 0, z: 455.63806, w: 36.279266}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -19621,6 +19764,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -19731,7 +19875,7 @@ RectTransform:
   m_Father: {fileID: 451504607}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -20082,6 +20226,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -20221,6 +20366,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &1849146946
 MonoBehaviour:
@@ -21016,6 +21162,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -21152,6 +21299,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -21307,6 +21455,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -21585,6 +21734,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &2002883676
 MonoBehaviour:
@@ -21994,6 +22144,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &2031533177
 MonoBehaviour:
@@ -22331,6 +22482,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -22663,6 +22815,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &2061015929
 MonoBehaviour:
@@ -23029,6 +23182,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &2068051261
 MeshFilter:
@@ -23148,6 +23302,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -23255,8 +23410,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -23284,6 +23439,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -23311,7 +23467,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 0, y: 0, z: -118.06836, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -23420,6 +23576,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -23549,6 +23706,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &2134717898
 MeshFilter:
@@ -23670,6 +23828,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0

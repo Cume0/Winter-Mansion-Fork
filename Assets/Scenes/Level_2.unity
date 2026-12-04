@@ -503,6 +503,7 @@ Transform:
   - {fileID: 419284488}
   - {fileID: 1722536614}
   - {fileID: 94660797}
+  - {fileID: 2053160972}
   m_Father: {fileID: 1822645088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &69062816
@@ -894,6 +895,61 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 90729956}
   m_CullTransparentMesh: 1
+--- !u!1 &93007792
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 93007793}
+  - component: {fileID: 93007794}
+  m_Layer: 0
+  m_Name: WinterMansionAudioManager (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &93007793
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 93007792}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -83.8, y: -2.75442, z: -18.5761}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 198727774}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &93007794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 93007792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70e0f6e060133464d88e7a8c467abbc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WinterMansionAudioManager
+  _musicSourceA: {fileID: 0}
+  _musicSourceB: {fileID: 0}
+  _sfxSource: {fileID: 0}
+  _menuMusic: {fileID: 0}
+  _explorationMusic: {fileID: 0}
+  _puzzleMusic: {fileID: 0}
+  _combatMusic: {fileID: 0}
+  _crossfadeDuration: 2.5
+  _defaultMasterVolume: 1
+  _defaultMusicVolume: 0.7
+  _defaultSfxVolume: 1
 --- !u!1 &94660796
 GameObject:
   m_ObjectHideFlags: 0
@@ -1356,7 +1412,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c20521e22462c0e4f82871fd82f09402, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClockCameraTransition
-  _clockCameraPoint: {fileID: 695055359}
+  _clockCameraPoint: {fileID: 0}
   _clockPanel: {fileID: 1215667968}
   _focusDuration: 1.4
   _returnDuration: 1.1
@@ -2205,6 +2261,7 @@ Transform:
   - {fileID: 582618485}
   - {fileID: 1893813800}
   - {fileID: 290429563}
+  - {fileID: 93007793}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &210905819
@@ -4631,185 +4688,6 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
---- !u!1 &359265544
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 359265545}
-  - component: {fileID: 359265547}
-  - component: {fileID: 359265546}
-  m_Layer: 0
-  m_Name: ClockPuzzleManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &359265545
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 359265544}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 449939283}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!82 &359265546
-AudioSource:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 359265544}
-  m_Enabled: 1
-  serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 407cb927f1cc6b24c9344bbf6a6fe6e8, type: 3}
-  m_PlayOnAwake: 0
-  m_Volume: 1
-  m_Pitch: 1
-  Loop: 0
-  Mute: 0
-  Spatialize: 0
-  SpatializePostEffects: 0
-  Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
-  Pan2D: 0
-  rolloffMode: 0
-  BypassEffects: 0
-  BypassListenerEffects: 0
-  BypassReverbZones: 0
-  rolloffCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  panLevelCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  spreadCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  reverbZoneMixCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
---- !u!114 &359265547
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 359265544}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7bd3fb349dc44c0498fe198505218df0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ClockPuzzle
-  _targetHour: 14
-  _targetMinute: 32
-  _clockPanel: {fileID: 1215667968}
-  _timeText: {fileID: 1038190963}
-  _hintText: {fileID: 0}
-  _hourHand: {fileID: 1744494897}
-  _minuteHand: {fileID: 877616877}
-  _screenFade: {fileID: 142355057}
-  _audioSource: {fileID: 359265546}
-  _successSound: {fileID: 8300000, guid: a508ab36a490d5d4abc1fe9ebd37cbd6, type: 3}
-  _onSolved:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: ClockInteractable, Assembly-CSharp
-        m_MethodName: DisableInteraction
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: ChestSlide, Assembly-CSharp
-        m_MethodName: UnlockFromPuzzle
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
 --- !u!1 &364145817
 GameObject:
   m_ObjectHideFlags: 0
@@ -7208,8 +7086,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1420233493}
-  - {fileID: 359265545}
-  - {fileID: 2081741596}
   - {fileID: 656318235}
   - {fileID: 430019184}
   - {fileID: 49831795}
@@ -9622,37 +9498,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 694734809}
   m_CullTransparentMesh: 1
---- !u!1 &695055358
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 695055359}
-  m_Layer: 0
-  m_Name: ClockCamera
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &695055359
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 695055358}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0.17364816, y: -0, z: -0, w: 0.9848078}
-  m_LocalPosition: {x: -33.176308, y: 1.06358, z: -15.354099}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1822645088}
-  m_LocalEulerAnglesHint: {x: 20, y: 0, z: 0}
 --- !u!43 &705603080
 Mesh:
   m_ObjectHideFlags: 0
@@ -11200,7 +11045,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClockHand
   _clockFace: {fileID: 1721827768}
-  _puzzle: {fileID: 359265547}
+  _puzzle: {fileID: 0}
   _isHourHand: 0
 --- !u!114 &877616878
 MonoBehaviour:
@@ -13256,13 +13101,29 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1994167328576129969, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
+      propertyPath: noteUp
+      value: 
+      objectReference: {fileID: 8300000, guid: 3a4d2cd0ea780db4cb1aaf151d68acbf, type: 3}
+    - target: {fileID: 1994167328576129969, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
       propertyPath: arrowsUI
       value: 
       objectReference: {fileID: 449806905}
     - target: {fileID: 1994167328576129969, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
+      propertyPath: noteDown
+      value: 
+      objectReference: {fileID: 8300000, guid: d24359fba58c7064e9bbf8c85191840e, type: 3}
+    - target: {fileID: 1994167328576129969, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
+      propertyPath: noteLeft
+      value: 
+      objectReference: {fileID: 8300000, guid: abf85abfab4b9d44f8e3f2876083119c, type: 3}
+    - target: {fileID: 1994167328576129969, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
       propertyPath: waitTime
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 1994167328576129969, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
+      propertyPath: noteRight
+      value: 
+      objectReference: {fileID: 8300000, guid: e46ffecdaba3a714e86d679356f5ac52, type: 3}
     - target: {fileID: 1994167328576129969, guid: 3860593a6ad9dba429195770c6c0d09d, type: 3}
       propertyPath: spellTargeting
       value: 
@@ -16652,7 +16513,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c20521e22462c0e4f82871fd82f09402, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClockCameraTransition
-  _clockCameraPoint: {fileID: 695055359}
+  _clockCameraPoint: {fileID: 0}
   _clockPanel: {fileID: 1215667968}
   _focusDuration: 1.4
   _returnDuration: 1.1
@@ -19090,7 +18951,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClockHand
   _clockFace: {fileID: 1721827768}
-  _puzzle: {fileID: 359265547}
+  _puzzle: {fileID: 0}
   _isHourHand: 1
 --- !u!114 &1744494898
 MonoBehaviour:
@@ -20265,7 +20126,6 @@ Transform:
   - {fileID: 1545891506}
   - {fileID: 1387563170}
   - {fileID: 616401180}
-  - {fileID: 695055359}
   - {fileID: 1939345634}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -22531,6 +22391,61 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &2053160971
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2053160972}
+  - component: {fileID: 2053160973}
+  m_Layer: 0
+  m_Name: WinterMansionAudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2053160972
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053160971}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 67446532}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2053160973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053160971}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70e0f6e060133464d88e7a8c467abbc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WinterMansionAudioManager
+  _musicSourceA: {fileID: 0}
+  _musicSourceB: {fileID: 0}
+  _sfxSource: {fileID: 0}
+  _menuMusic: {fileID: 0}
+  _explorationMusic: {fileID: 0}
+  _puzzleMusic: {fileID: 0}
+  _combatMusic: {fileID: 0}
+  _crossfadeDuration: 2.5
+  _defaultMasterVolume: 1
+  _defaultMusicVolume: 0.7
+  _defaultSfxVolume: 1
 --- !u!1 &2059479921
 GameObject:
   m_ObjectHideFlags: 0
@@ -22980,37 +22895,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2077743631}
   m_CullTransparentMesh: 1
---- !u!1 &2081741594
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2081741596}
-  m_Layer: 0
-  m_Name: MainMenuManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2081741596
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2081741594}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 449939283}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2096162857
 GameObject:
   m_ObjectHideFlags: 0

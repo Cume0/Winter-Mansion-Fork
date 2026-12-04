@@ -5,10 +5,20 @@ using System.Collections;
 
 public class SpellCastController : MonoBehaviour
 {
-    // ЗАТЕМНЕНИЕ СТРЕЛОК
-
     [SerializeField] private SpellDB spellDB;
     [SerializeField] private SpellTargeting spellTargeting;
+    [SerializeField] private ArrowsUI arrowsUI;
+
+    // ---------- ЗВУКИ НОТ ----------
+
+    [Header("Ноты (звук при нажатии стрелки)")]
+    [SerializeField] private AudioClip noteUp;
+    [SerializeField] private AudioClip noteDown;
+    [SerializeField] private AudioClip noteLeft;
+    [SerializeField] private AudioClip noteRight;
+    [SerializeField, Range(0f, 1f)] private float noteVolume = 1f;
+
+    // ---------- ВВОД ----------
 
     private InputActionMap action_map_main;
     private InputActionMap action_map_music;
@@ -27,8 +37,6 @@ public class SpellCastController : MonoBehaviour
 
     [SerializeField] private float waitTime = 0.6f;
     private Coroutine recoverRoutine;
-
-    [SerializeField] private ArrowsUI arrowsUI;
 
     // ---------- ДЛЯ ТУТОРИАЛА ----------
 
@@ -61,7 +69,7 @@ public class SpellCastController : MonoBehaviour
         spellTargeting.EndTargeting();
     }
 
-    void Awake ()
+    void Awake()
     {
         spellInputBuffer = new SpellInputBuffer();
         spellInputBuffer.OnSequenceComplete += HandleSpellReady;
@@ -111,7 +119,7 @@ public class SpellCastController : MonoBehaviour
 
     void Update()
     {
-        if(CanCast())
+        if (CanCast())
         {
             EnableMusicControls();
             HandleMusicKeys();
@@ -134,33 +142,54 @@ public class SpellCastController : MonoBehaviour
         }
     }
 
+    // ---------- СТРЕЛКИ + НОТЫ ----------
+
     private void HandleMusicKeys()
     {
         if (up_key_action.WasPressedThisFrame())
-        {
-            arrowsUI.SpawnUpArrow();
-            OnArrowInput?.Invoke(Direction.Up);
-            spellInputBuffer.AddInput(Direction.Up);
-        }
+            HandleArrow(Direction.Up, arrowsUI.SpawnUpArrow);
+
         if (down_key_action.WasPressedThisFrame())
-        {
-            arrowsUI.SpawnDownArrow();
-            OnArrowInput?.Invoke(Direction.Down);
-            spellInputBuffer.AddInput(Direction.Down);
-        }
+            HandleArrow(Direction.Down, arrowsUI.SpawnDownArrow);
+
         if (left_key_action.WasPressedThisFrame())
-        {
-            arrowsUI.SpawnLeftArrow();
-            OnArrowInput?.Invoke(Direction.Left);
-            spellInputBuffer.AddInput(Direction.Left);
-        }
+            HandleArrow(Direction.Left, arrowsUI.SpawnLeftArrow);
+
         if (right_key_action.WasPressedThisFrame())
-        {
-            arrowsUI.SpawnRightArrow();
-            OnArrowInput?.Invoke(Direction.Right);
-            spellInputBuffer.AddInput(Direction.Right);
-        }
+            HandleArrow(Direction.Right, arrowsUI.SpawnRightArrow);
     }
+
+    // Общая обработка стрелки: звук, картинка, событие, буфер.
+    // Звук играет ДО AddInput, чтобы последняя нота прозвучала,
+    // даже если эта стрелка завершает комбинацию.
+    private void HandleArrow(Direction direction, System.Action spawnArrow)
+    {
+        PlayNote(direction);
+        spawnArrow();
+        OnArrowInput?.Invoke(direction);
+        spellInputBuffer.AddInput(direction);
+    }
+
+    private void PlayNote(Direction direction)
+    {
+        if (WinterMansionAudioManager.Instance == null) return;
+
+        AudioClip clip = null;
+
+        switch (direction)
+        {
+            case Direction.Up:    clip = noteUp;    break;
+            case Direction.Down:  clip = noteDown;  break;
+            case Direction.Left:  clip = noteLeft;  break;
+            case Direction.Right: clip = noteRight; break;
+        }
+
+        if (clip != null)
+            WinterMansionAudioManager.Instance.PlaySfx(clip, noteVolume);
+    }
+
+    // ---------- РЕЗУЛЬТАТ КОМБИНАЦИИ ----------
+
     private void HandleSpellReady(List<Direction> sequence)
     {
         arrowsUI.ForceFinishFade();
@@ -186,7 +215,8 @@ public class SpellCastController : MonoBehaviour
         {
             Debug.Log("Cast spell: " + result.spellName);
             OnSpellResolved?.Invoke(result);
-            if(result.scopeType == ScopeType.Self)
+
+            if (result.scopeType == ScopeType.Self)
             {
                 SpellPoop.Cast(result, GetComponent<EntityController>(), new TargetInfo());
                 if (myTurn != null) myTurn.UseAction();
@@ -194,18 +224,9 @@ public class SpellCastController : MonoBehaviour
 
                 WaitingTimeBeforeExplore();
             }
-
-            else if(result.scopeType == ScopeType.SingleTarget)
-            {
-                pendingSpell = result;
-                spellTargeting.StartTargeting(result, GetComponent<EntityController>());
-            }
-            else if(result.scopeType == ScopeType.GroundPoint)
-            {
-                pendingSpell = result;
-                spellTargeting.StartTargeting(result, GetComponent<EntityController>());
-            }
-            else if(result.scopeType == ScopeType.Cone)
+            else if (result.scopeType == ScopeType.SingleTarget
+                  || result.scopeType == ScopeType.GroundPoint
+                  || result.scopeType == ScopeType.Cone)
             {
                 pendingSpell = result;
                 spellTargeting.StartTargeting(result, GetComponent<EntityController>());
@@ -221,6 +242,7 @@ public class SpellCastController : MonoBehaviour
 
         arrowsUI.TurnOffArrowsUI();
     }
+
     private void HandleSequenceCancelled()
     {
         arrowsUI.ForceFinishFade();
@@ -236,7 +258,8 @@ public class SpellCastController : MonoBehaviour
         OnSpellFailed?.Invoke();
     }
 
-    // ДЛЯ БОЯ и НЕ БОЯ
+    // ---------- ДЛЯ БОЯ И НЕ БОЯ ----------
+
     private void HandleTurnStarted(Combatant c)
     {
         if (c.isPlayer) myTurn = c;
@@ -254,6 +277,8 @@ public class SpellCastController : MonoBehaviour
         if (!CombatManager.combatActive) return true;
         return myTurn != null && myTurn.hasAction;
     }
+
+    // ---------- ПАУЗА ПОСЛЕ КАСТА ----------
 
     private void WaitingTimeBeforeExplore()
     {
