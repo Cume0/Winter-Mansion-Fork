@@ -10433,7 +10433,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: adb8ff6ef7c04e3ab7cec3210fea3ff1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Other.CursorSetuper
-  _cursorTexture: {fileID: 2800000, guid: 33ffffe0158495a47ae80b191a760f4f, type: 3}
+  _cursorTexture: {fileID: 2800000, guid: 755162b68005fab4c8c7db98a60ff4c6, type: 3}
 --- !u!1 &2080392751
 GameObject:
   m_ObjectHideFlags: 0
